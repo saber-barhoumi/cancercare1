@@ -1,0 +1,73 @@
+<div class="records-container fade-in">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Dossiers Cliniques</span>
+      <h1>Base de Données Médicale</h1>
+      <p class="muted">Accédez et gérez les dossiers médicaux complets de tous vos patients.</p>
+    </div>
+  </header>
+
+  <!-- SEARCH & FILTERS -->
+  <div class="filter-bar glass">
+    <div class="search-box">
+      <lucide-icon [img]="Search" size="18"></lucide-icon>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Rechercher par nom, cancer, ou ID...">
+    </div>
+    <div class="filter-actions">
+       <button class="filter-btn"><lucide-icon [img]="Filter" size="18"></lucide-icon> Filtrer</button>
+    </div>
+  </div>
+
+  <!-- RECORDS LIST -->
+  <div class="records-grid">
+    @if (loading()) {
+      <div class="loader-wrap">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+      </div>
+    } @else {
+      @for (record of filteredRecords(); track record._id) {
+        <article class="record-card glass">
+          <div class="card-top">
+            <div class="patient-brief">
+              <div class="mini-avatar gradient-bg">
+                {{ record.patient?.firstName?.[0] }}{{ record.patient?.lastName?.[0] }}
+              </div>
+              <div>
+                <h3>{{ record.patient?.firstName }} {{ record.patient?.lastName }}</h3>
+                <span class="id-tag">REF: {{ record._id | slice:-6 }}</span>
+              </div>
+            </div>
+            <div class="status-indicator" [class]="record.status">
+              {{ record.status }}
+            </div>
+          </div>
+
+          <div class="card-mid">
+            <div class="info-bit">
+              <lucide-icon [img]="ShieldCheck" size="14"></lucide-icon>
+              <span>{{ record.cancerType || 'Non spécifié' }}</span>
+            </div>
+            <div class="info-bit">
+              <lucide-icon [img]="Clock" size="14"></lucide-icon>
+              <span>Mis à jour {{ record.updatedAt | date:'dd/MM/yy' }}</span>
+            </div>
+          </div>
+
+          <div class="card-bottom">
+            <a [routerLink]="['/doctor/patients', record.patient?._id]" class="btn-view">
+               Profil Complet
+            </a>
+            <a [routerLink]="['/doctor/patients', record.patient?._id, 'medical-record']" class="btn-edit">
+               Éditer Dossier
+            </a>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state glass">
+           <lucide-icon [img]="FileText" size="48"></lucide-icon>
+           <p>Aucun dossier médical correspondant.</p>
+        </div>
+      }
+    }
+  </div>
+</div>

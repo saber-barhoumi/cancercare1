@@ -1,0 +1,146 @@
+<div class="admin-users-container-pro">
+      <header class="page-header-pro fade-in">
+        <div class="h-text">
+          <span class="eyebrow">Administration Système</span>
+          <h1>Contrôle des Utilisateurs</h1>
+          <p class="muted">Gérez les comptes, validez les médecins et contrôlez les accès à la plateforme.</p>
+        </div>
+        <div class="h-actions">
+          <button class="btn btn-secondary" (click)="exportUsers()">
+            <lucide-icon [img]="iconDownload" size="18"></lucide-icon> Exporter
+          </button>
+          <button class="btn btn-primary" (click)="openUserModal()">
+            <lucide-icon [img]="iconUserPlus" size="18"></lucide-icon> Nouvel Utilisateur
+          </button>
+        </div>
+      </header>
+
+      <!-- STATS GRID -->
+      <div class="stats-grid-pro fade-in">
+        <div class="stat-card-pro glass">
+          <div class="s-icon blue"><lucide-icon [img]="iconUsers" size="24"></lucide-icon></div>
+          <div class="s-info">
+            <strong>{{ users().length }}</strong>
+            <span>Total Utilisateurs</span>
+          </div>
+        </div>
+        <div class="stat-card-pro glass">
+          <div class="s-icon green"><lucide-icon [img]="iconShield" size="24"></lucide-icon></div>
+          <div class="s-info">
+            <strong>{{ doctorsCount() }}</strong>
+            <span>Médecins Actifs</span>
+          </div>
+        </div>
+        <div class="stat-card-pro glass alert" [class.active]="pendingDoctorsCount() > 0">
+          <div class="s-icon orange"><lucide-icon [img]="iconAlertTriangle" size="24"></lucide-icon></div>
+          <div class="s-info">
+            <strong>{{ pendingDoctorsCount() }}</strong>
+            <span>À Approuver</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS LIST -->
+      <div class="list-card-pro glass fade-in">
+        <div class="list-tools">
+          <div class="search-wrap-pro">
+            <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+            <input type="text" placeholder="Rechercher..." (input)="onSearch($event)">
+          </div>
+          <div class="filter-wrap-pro">
+            <select (change)="onFilterRole($event)" [value]="roleFilter()">
+              <option value="all">Tous les rôles</option>
+              <option value="patient">Patients</option>
+              <option value="doctor">Médecins</option>
+              <option value="admin">Admins</option>
+            </select>
+            <button class="btn-toggle" [class.active]="statusFilter() === 'pending_admin'" (click)="togglePendingDoctors()">
+              À Valider
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-pro">
+          <table class="table-pro">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of filteredUsers(); track user._id) {
+                <tr class="user-row-pro">
+                  <td>
+                    <div class="u-cell">
+                      <div class="u-avatar">{{ user.firstName?.[0] }}{{ user.lastName?.[0] }}</div>
+                      <div class="u-info">
+                        <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                        <span>{{ user.email }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="role-chip" [class]="user.role">{{ roleLabel(user.role) }}</span></td>
+                  <td><span class="status-chip" [class]="user.status || 'active'">{{ statusLabel(user.status || 'active') }}</span></td>
+                  <td>
+                    <div class="u-actions">
+                      @if (user.role === 'doctor' && user.status === 'pending_admin') {
+                        <button class="btn-approve pulse" (click)="approveDoctor(user)">Approuver</button>
+                      }
+                      <button class="btn-icon" (click)="openUserModal(user)"><lucide-icon [img]="iconEdit2" size="14"></lucide-icon></button>
+                      <button class="btn-icon" [class.suspend]="user.status !== 'suspended'" (click)="toggleStatus(user)">
+                        <lucide-icon [img]="user.status === 'suspended' ? iconUserCheck : iconUserX" size="14"></lucide-icon>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    @if (showModal()) {
+      <div class="modal-backdrop-pro">
+        <div class="modal-content-pro glass fade-in">
+          <header>
+            <h2>{{ isEdit() ? 'Gérer' : 'Ajouter' }} l'utilisateur</h2>
+            <button (click)="showModal.set(false)"><lucide-icon [img]="iconX" size="24"></lucide-icon></button>
+          </header>
+          <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+            <div class="form-grid-pro">
+              <div class="f-group">
+                <label>Prénom</label>
+                <input type="text" formControlName="firstName" />
+              </div>
+              <div class="f-group">
+                <label>Nom</label>
+                <input type="text" formControlName="lastName" />
+              </div>
+              <div class="f-group full">
+                <label>Email</label>
+                <input type="email" formControlName="email" />
+              </div>
+              <div class="f-group full">
+                <label>Rôle</label>
+                <select formControlName="role">
+                  <option value="patient">Patient</option>
+                  <option value="doctor">Médecin</option>
+                  <option value="admin">Administrateur</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer-pro">
+              <button type="button" class="btn btn-secondary" (click)="showModal.set(false)">Annuler</button>
+              <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid || loading()">
+                {{ isEdit() ? 'Mettre à jour' : 'Créer le compte' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }

@@ -1,0 +1,255 @@
+<div class="appointments-container-pro fade-in">
+      <header class="page-header">
+        <div class="h-text">
+          <span class="eyebrow">Ma Planification</span>
+          <h1>Mes Rendez-vous</h1>
+          <p class="muted">Gérez vos consultations et suivez vos demandes.</p>
+        </div>
+        <div class="h-btns">
+          <button class="btn btn-ghost" (click)="openPlanningModal()">
+            <lucide-icon [img]="iconCalendarRange" size="20"></lucide-icon> Consulter Planning
+          </button>
+          <button class="btn btn-primary" (click)="openRequestModal()">
+            <lucide-icon [img]="iconPlus" size="20"></lucide-icon> Nouveau Rendez-vous
+          </button>
+        </div>
+      </header>
+      
+      <!-- APPOINTMENTS LIST -->
+      <div class="appointments-grid-pro">
+        <main class="apt-main">
+          <!-- TABS -->
+          <div class="tabs-modern mb-4">
+            <button [class.active]="activeTab() === 'pending'" (click)="activeTab.set('pending')">
+              À Valider @if (pendingCount() > 0) { <span class="count-badge">{{ pendingCount() }}</span> }
+            </button>
+            <button [class.active]="activeTab() === 'upcoming'" (click)="activeTab.set('upcoming')">
+              Confirmés @if (confirmedCount() > 0) { <span class="count-badge">{{ confirmedCount() }}</span> }
+            </button>
+            <button [class.active]="activeTab() === 'history'" (click)="activeTab.set('history')">Historique</button>
+          </div>
+
+          <div class="apt-cards-grid">
+            @for (apt of filteredApts(); track apt._id) {
+              <div class="apt-card-modern glass" [class.is-confirmed]="apt.status === 'confirmed'" [class.is-urgent]="apt.type === 'urgent'">
+                <div class="apt-date-side">
+                  <span class="day">{{ apt.startsAt | date:'dd' }}</span>
+                  <span class="month">{{ apt.startsAt | date:'MMM' }}</span>
+                </div>
+                <div class="apt-main-side">
+                  <div class="apt-top">
+                    <div class="doc-mini">
+                      <div class="doc-avatar-mini">{{ apt.doctor?.lastName?.[0] }}</div>
+                      <div class="doc-info-mini">
+                        <strong>Dr. {{ apt.doctor?.firstName }} {{ apt.doctor?.lastName }}</strong>
+                        <div class="tags-row">
+                          <span class="tag type">{{ apt.type === 'urgent' ? 'Urgent' : 'Consultation' }}</span>
+                          <span class="tag loc"><lucide-icon [img]="apt.location === 'teleconsultation' ? iconVideo : iconMapPin" size="10"></lucide-icon> {{ apt.location === 'teleconsultation' ? 'Vidéo' : 'Cabinet' }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="status-indicator">
+                      <span class="status-badge" [class]="apt.status">
+                        {{ statusLabel(apt.status) }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="apt-bottom">
+                    <div class="info-row"><lucide-icon [img]="iconClock" size="14"></lucide-icon> {{ apt.startsAt | date:'HH:mm' }}</div>
+                    <div class="actions-row">
+                      @if (apt.status === 'requested' || apt.status === 'confirmed') {
+                        <button class="btn-cancel-mini" (click)="cancelAppointment(apt._id)">
+                          <lucide-icon [img]="iconX" size="14"></lucide-icon> Annuler
+                        </button>
+                      }
+                    </div>
+                  </div>
+                  @if (apt.notes) {
+                    <div class="apt-notes">
+                      <lucide-icon [img]="iconInfo" size="12"></lucide-icon>
+                      <span>Note du médecin : {{ apt.notes }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state glass">
+                <lucide-icon [img]="iconCalendar" size="40"></lucide-icon>
+                <p>Aucun rendez-vous dans cette catégorie.</p>
+              </div>
+            }
+          </div>
+        </main>
+
+        <aside class="apt-sidebar">
+          <div class="info-card glass">
+            <lucide-icon [img]="iconInfo" size="24"></lucide-icon>
+            <h3>Information</h3>
+            <p>Les rendez-vous doivent être validés par le secrétariat médical.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- SIMPLE REQUEST MODAL -->
+    @if (showModal()) {
+      <div class="modal-overlay" (click)="showModal.set(false)">
+        <div class="modal-card-simple glass fade-in" (click)="$event.stopPropagation()">
+          <header class="modal-header">
+            <h2>Nouveau Rendez-vous</h2>
+            <button class="btn-close" (click)="showModal.set(false)"><lucide-icon [img]="iconX" size="20"></lucide-icon></button>
+          </header>
+
+          <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
+            <div class="modal-body">
+              
+              <!-- 1. MAIL MEDECINE (RECHERCHE) -->
+              <div class="form-group">
+                <label>Médecin (Recherche par email) *</label>
+                <div class="search-box">
+                  <lucide-icon [img]="iconSearch" size="18" class="search-ico"></lucide-icon>
+                  <input 
+                    type="text" 
+                    formControlName="doctorSearch" 
+                    placeholder="Entrez l'email du médecin..."
+                    (input)="onDoctorSearch($event)"
+                    (focus)="showDoctorDropdown.set(true)"
+                  />
+                  @if (showDoctorDropdown() && filteredDoctors().length > 0) {
+                    <div class="search-results glass">
+                      @for (doc of filteredDoctors(); track doc._id) {
+                        <div class="result-item" (click)="selectDoctor(doc)">
+                          <strong>Dr. {{ doc.lastName }}</strong> ({{ doc.email }})
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (selectedDoctor()) {
+                  <div class="selected-doc-info">
+                    <lucide-icon [img]="iconCheckCircle2" size="16"></lucide-icon>
+                    Sélectionné : Dr. {{ selectedDoctor().lastName }} ({{ selectedDoctor().email }})
+                  </div>
+                }
+              </div>
+
+              <!-- 2. DATE & HEURE -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Date *</label>
+                  <input type="date" formControlName="date" [min]="minDate" />
+                </div>
+                <div class="form-group">
+                  <label>Heure *</label>
+                  <select formControlName="time">
+                    <option value="">Choisir...</option>
+                    @for (slot of availableSlots; track slot) {
+                      <option [value]="slot">{{ slot }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <!-- 3. TYPE DE RENDEZ-VOUS -->
+              <div class="form-group">
+                <label>Type de rendez-vous *</label>
+                <select formControlName="type">
+                  <option value="first">Première consultation</option>
+                  <option value="follow_up">Suivi régulier</option>
+                  <option value="urgent">Urgence</option>
+                </select>
+              </div>
+
+              <!-- 4. DETAILS -->
+              <div class="form-group">
+                <label>Détails / Motif *</label>
+                <textarea formControlName="reason" placeholder="Détaillez le motif de votre visite..."></textarea>
+              </div>
+
+              <!-- AVAILABILITY CHECK -->
+              @if (blockedMessage()) {
+                <div class="alert-danger">
+                  <lucide-icon [img]="iconAlertCircle" size="18"></lucide-icon>
+                  {{ blockedMessage() }}
+                </div>
+              }
+            </div>
+
+            <footer class="modal-footer">
+              <button type="button" class="btn btn-ghost" (click)="showModal.set(false)">Annuler</button>
+              <button type="submit" class="btn btn-primary" [disabled]="requestForm.invalid || loading() || !!blockedMessage()">
+                {{ loading() ? 'Envoi...' : 'Passer le Rendez-vous' }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    }
+    <!-- PLANNING CONSULTATION MODAL -->
+    @if (showPlanningModal()) {
+      <div class="modal-overlay" (click)="showPlanningModal.set(false)">
+        <div class="modal-card-simple glass-heavy fade-in" (click)="$event.stopPropagation()">
+          <header class="modal-header">
+            <h2>Consulter le Planning</h2>
+            <button class="btn-close" (click)="showPlanningModal.set(false)"><lucide-icon [img]="iconX" size="20"></lucide-icon></button>
+          </header>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Rechercher un médecin par email</label>
+              <div class="search-box">
+                <lucide-icon [img]="iconSearch" size="18" class="search-ico"></lucide-icon>
+                <input 
+                  type="text" 
+                  placeholder="Ex: doctor@example.com"
+                  (input)="onDoctorSearchPlanning($event)"
+                />
+                @if (showDoctorDropdownPlanning() && filteredDoctorsPlanning().length > 0) {
+                  <div class="search-results glass">
+                    @for (doc of filteredDoctorsPlanning(); track doc._id) {
+                      <div class="result-item" (click)="selectDoctorPlanning(doc)">
+                        <strong>Dr. {{ doc.lastName }}</strong> ({{ doc.email }})
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (selectedDoctorPlanning()) {
+              <div class="planning-view mt-4">
+                <div class="doc-badge-pro glass mb-3">
+                   <div class="avatar-mini">{{ selectedDoctorPlanning().lastName[0] }}</div>
+                   <div>
+                     <strong>Dr. {{ selectedDoctorPlanning().firstName }} {{ selectedDoctorPlanning().lastName }}</strong>
+                     <p class="small muted">{{ selectedDoctorPlanning().email }}</p>
+                   </div>
+                </div>
+                
+                <label>Disponibilités (14 prochains jours)</label>
+                <div class="days-grid">
+                  @for (day of next14Days(); track day.date) {
+                    <div class="day-cell" [class.blocked]="day.isBlocked">
+                      <span class="d-num">{{ day.date | date:'dd' }}</span>
+                      <span class="d-name">{{ day.date | date:'EEE' }}</span>
+                      @if (day.isBlocked) {
+                        <div class="block-tag" [title]="day.reason">{{ day.reason || 'Congés' }}</div>
+                      } @else {
+                        <div class="free-tag">Disponible</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="empty-planning">
+                <lucide-icon [img]="iconSearch" size="40" class="muted"></lucide-icon>
+                <p class="muted">Recherchez un médecin pour voir son planning.</p>
+              </div>
+            }
+          </div>
+          <footer class="modal-footer">
+            <button class="btn btn-primary" (click)="startBookingWithSelected()" [disabled]="!selectedDoctorPlanning()">Prendre Rendez-vous</button>
+          </footer>
+        </div>
+      </div>
+    }

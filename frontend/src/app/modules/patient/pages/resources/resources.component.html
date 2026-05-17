@@ -1,0 +1,64 @@
+<div class="resources-hub">
+      
+  <header class="section-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <lucide-icon [img]="BookOpen" size="24"></lucide-icon>
+      </div>
+      <div>
+        <h1>Bibliothèque de Ressources</h1>
+        <p>Accédez à des guides, vidéos et articles validés par des experts.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <lucide-icon [img]="Search" size="18"></lucide-icon>
+      <input type="text" placeholder="Rechercher un sujet..." (input)="onSearch($event)">
+    </div>
+    <div class="category-tabs">
+      <button *ngFor="let cat of categories" 
+              [class.active]="selectedCategory() === cat"
+              (click)="selectedCategory.set(cat)">
+        {{ cat }}
+      </button>
+    </div>
+  </div>
+
+  <div class="resources-grid" *ngIf="filteredResources().length > 0; else emptyState">
+    <div class="res-card fade-in" *ngFor="let res of filteredResources()">
+      <div class="res-thumb">
+        <img [src]="res.thumbnail" [alt]="res.title">
+        <div class="res-tag">{{ res.category }}</div>
+        <div class="play-overlay" *ngIf="res.type === 'video'">
+          <lucide-icon [img]="Play" size="32"></lucide-icon>
+        </div>
+      </div>
+      <div class="res-body">
+        <div class="res-meta">
+          <span class="res-type">
+            <lucide-icon [img]="res.type === 'video' ? Video : BookOpen" size="14"></lucide-icon>
+            {{ res.type === 'video' ? 'Vidéo' : 'Article' }}
+          </span>
+          <span class="res-views">{{ res.views }} vues</span>
+        </div>
+        <h3>{{ res.title }}</h3>
+        <p>{{ res.description }}</p>
+        <a [href]="res.link" target="_blank" class="btn-read">
+          {{ res.type === 'video' ? 'Regarder la vidéo' : 'Lire l\'article' }}
+          <lucide-icon [img]="ChevronRight" size="16"></lucide-icon>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <div class="empty-icon">📚</div>
+      <h3>Aucun résultat</h3>
+      <p>Aucune ressource ne correspond à votre recherche.</p>
+    </div>
+  </ng-template>
+
+</div>

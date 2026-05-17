@@ -1,0 +1,99 @@
+<div class="admin-shell" [class.sidebar-closed]="!isSidebarOpen()">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon gradient-bg">
+          <lucide-icon [img]="ShieldCheck" size="24"></lucide-icon>
+        </div>
+        <span class="logo-text">CancerCare <small>Admin</small></span>
+      </div>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <lucide-icon [img]="X" size="20"></lucide-icon>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="section-title">Menu Principal</span>
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="LayoutDashboard" size="20"></lucide-icon>
+          <span>Tableau de bord</span>
+        </a>
+        <a routerLink="/admin/users" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="Users" size="20"></lucide-icon>
+          <span>Utilisateurs</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="section-title">Gestion</span>
+        <a routerLink="/admin/resources" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="FileText" size="20"></lucide-icon>
+          <span>Ressources</span>
+        </a>
+        <a routerLink="/admin/stats" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="BarChart3" size="20"></lucide-icon>
+          <span>Statistiques</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="section-title">Sécurité</span>
+        <a routerLink="/admin/audit-logs" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="Activity" size="20"></lucide-icon>
+          <span>Logs d'audit</span>
+        </a>
+        <a routerLink="/admin/settings" routerLinkActive="active" class="nav-link">
+          <lucide-icon [img]="Settings" size="20"></lucide-icon>
+          <span>Paramètres</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card" *ngIf="user()">
+        <div class="user-avatar gradient-bg">
+          {{ user()?.firstName?.[0] }}{{ user()?.lastName?.[0] }}
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ user()?.firstName }} {{ user()?.lastName }}</span>
+          <span class="user-role">Super Admin</span>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+          <lucide-icon [img]="LogOut" size="18"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main-container">
+    <header class="topbar glass">
+      <div class="topbar-left">
+        <button class="mobile-toggle" (click)="toggleSidebar()">
+          <lucide-icon [img]="Menu" size="24"></lucide-icon>
+        </button>
+        <div class="search-box">
+          <lucide-icon [img]="Search" size="18"></lucide-icon>
+          <input type="text" placeholder="Rechercher...">
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn">
+          <lucide-icon [img]="Bell" size="20"></lucide-icon>
+          <span class="badge"></span>
+        </button>
+        <div class="divider"></div>
+        <div class="system-status">
+          <span class="status-dot online"></span>
+          <span>Système Online</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

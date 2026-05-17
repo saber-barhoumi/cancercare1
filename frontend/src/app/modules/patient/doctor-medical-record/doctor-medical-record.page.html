@@ -1,0 +1,170 @@
+<div class="record-container">
+      <header class="page-header">
+        <a [routerLink]="['/doctor/patient', id]" class="back-btn">
+          <lucide-icon [img]="ChevronLeft" size="20"></lucide-icon> Retour au Patient
+        </a>
+        <h1>🩺 Dossier Médical & Suivi</h1>
+      </header>
+
+      @if (loading()) {
+        <div class="loading-state">Chargement du dossier médical...</div>
+      } @else {
+        <div class="record-grid fade-in">
+          <!-- MAIN FORM -->
+          <main class="form-section">
+            <section class="panel glass">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="HeartPulse" size="20"></lucide-icon> État de Santé Actuel</h3>
+              </div>
+              <form [formGroup]="recordForm" (ngSubmit)="saveRecord()">
+                <div class="form-grid">
+                  <label class="full">Diagnostic Principal
+                    <input formControlName="diagnosis" placeholder="ex: Carcinome canalaire infiltrant" />
+                  </label>
+                  <label>Type de cancer
+                    <input formControlName="cancerType" placeholder="ex: Sein" />
+                  </label>
+                  <label>Statut Médical
+                    <select formControlName="status">
+                      <option value="active">Actif</option>
+                      <option value="remission">Rémission</option>
+                      <option value="deceased">Décédé</option>
+                    </select>
+                  </label>
+                  <label class="full">Allergies (séparées par des virgules)
+                    <input formControlName="allergies" placeholder="ex: Pénicilline, Latex" />
+                  </label>
+                  <label class="full">Observations & Notes privées
+                    <textarea formControlName="observations" rows="5" placeholder="Notes visibles uniquement par vous..."></textarea>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn" [disabled]="saving()">
+                    <lucide-icon [img]="Save" size="18"></lucide-icon> {{ saving() ? 'Enregistrement...' : 'Enregistrer le dossier' }}
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <!-- TREATMENTS MANAGEMENT -->
+            <section class="panel glass mt-4">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="Pill" size="20"></lucide-icon> Prescriptions & Traitements</h3>
+                <button class="icon-btn blue" (click)="showTreatmentForm.set(true)"><lucide-icon [img]="Plus" size="18"></lucide-icon></button>
+              </div>
+
+              <!-- New Treatment Form -->
+              <div class="treatment-form glass" *ngIf="showTreatmentForm()">
+                <h4>Nouvelle prescription</h4>
+                <form [formGroup]="treatmentForm" (ngSubmit)="addTreatment()">
+                  <div class="form-grid">
+                    <label class="full">Nom du médicament <input formControlName="name" /></label>
+                    <label>Dosage <input formControlName="dosage" placeholder="ex: 50mg" /></label>
+                    <label>Fréquence <input formControlName="frequency" placeholder="ex: 2x / jour" /></label>
+                    <label>Date de fin (optionnel) <input type="date" formControlName="endsAt" /></label>
+                  </div>
+                  <div class="form-actions">
+                    <button type="button" class="secondary-btn" (click)="showTreatmentForm.set(false)">Annuler</button>
+                    <button type="submit" class="primary-btn" [disabled]="treatmentForm.invalid || saving()">Prescrire</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="treatment-list">
+                <div class="treatment-item" *ngFor="let t of treatments()">
+                  <div class="t-icon">💊</div>
+                  <div class="t-info">
+                    <strong>{{ t.name }}</strong>
+                    <p class="small muted">{{ t.dosage }} · {{ t.frequency }}</p>
+                  </div>
+                  <div class="t-status" [class]="t.status">{{ t.status }}</div>
+                  <button class="icon-btn danger" (click)="deleteTreatment(t._id)"><lucide-icon [img]="Trash2" size="16"></lucide-icon></button>
+                </div>
+              </div>
+            </section>
+
+            <!-- DOCUMENTS SHARING -->
+            <section class="panel glass mt-4">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="FileText" size="20"></lucide-icon> Partager un Document</h3>
+              </div>
+              <form [formGroup]="documentForm" (ngSubmit)="uploadDocument()">
+                <div class="form-grid">
+                  <label class="full">Titre du document
+                    <input formControlName="label" placeholder="ex: Ordonnance, Certificat..." />
+                  </label>
+                  <label>Type de document *
+                    <select formControlName="documentType">
+                      <option value="prescription">Ordonnance</option>
+                      <option value="analysis">Analyse / Examen</option>
+                      <option value="mri">IRM</option>
+                      <option value="ct_scan">Scanner</option>
+                      <option value="other">Autre document</option>
+                    </select>
+                  </label>
+                  <label>Fichier (PDF / Image) *
+                    <div class="file-input-wrapper">
+                      <input type="file" #fileInput (change)="onFileSelected($event)" accept=".pdf,image/*,.doc,.docx" hidden />
+                      <button type="button" class="file-select-btn" (click)="fileInput.click()">
+                        <lucide-icon [img]="Upload" size="18"></lucide-icon>
+                        {{ selectedFile() ? selectedFile()!.name : 'Choisir un fichier' }}
+                      </button>
+                      @if (selectedFile()) {
+                        <span class="file-size">{{ formatFileSize(selectedFile()!.size) }}</span>
+                      }
+                    </div>
+                  </label>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn-cancel" (click)="resetDocumentForm()">
+                    <lucide-icon [img]="Trash2" size="18"></lucide-icon>
+                    Réinitialiser
+                  </button>
+                  <button type="submit" class="btn-submit" [disabled]="documentForm.invalid || !selectedFile() || saving()" [class.loading]="saving()">
+                    @if (saving()) {
+                      <span class="spinner"></span>
+                      Envoi en cours...
+                    } @else {
+                      <lucide-icon [img]="Upload" size="18"></lucide-icon>
+                      Envoyer au patient
+                    }
+                  </button>
+                </div>
+              </form>
+            </section>
+          </main>
+
+          <!-- SIDEBAR: HISTORY & TIMELINE -->
+          <aside class="history-section">
+            <section class="panel glass">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="History" size="20"></lucide-icon> Historique du dossier</h3>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item" *ngFor="let h of timeline()">
+                  <div class="time">{{ h.date | date:'dd/MM/yy' }}</div>
+                  <div class="content">
+                    <strong>{{ h.title }}</strong>
+                    <p class="small muted">{{ h.description }}</p>
+                  </div>
+                </div>
+                <div class="empty" *ngIf="timeline().length === 0">Aucun historique.</div>
+              </div>
+            </section>
+
+            <section class="panel glass mt-4">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="AlertTriangle" size="20"></lucide-icon> Alertes critiques</h3>
+              </div>
+              <div class="alert-list">
+                 <div class="alert-item warning" *ngFor="let a of alerts()">
+                    <lucide-icon [img]="AlertTriangle" size="16"></lucide-icon>
+                    <span>{{ a.title }} - {{ a.createdAt | date:'short' }}</span>
+                 </div>
+                 <div class="empty" *ngIf="alerts().length === 0">Aucune alerte.</div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      }
+    </div>

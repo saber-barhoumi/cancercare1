@@ -1,0 +1,124 @@
+<div class="detail-container">
+      <header class="page-header">
+        <a routerLink="/doctor/patients" class="back-btn">
+          <lucide-icon [img]="ChevronLeft" size="20"></lucide-icon> Retour à la liste
+        </a>
+        <div class="actions">
+          <a [routerLink]="['/doctor/patient', id, 'documents']" class="secondary-btn">
+            <lucide-icon [img]="FileText" size="18"></lucide-icon> Documents
+          </a>
+          <a [routerLink]="['/doctor/patient', id, 'medical-record']" class="primary-btn">
+            <lucide-icon [img]="Activity" size="18"></lucide-icon> Dossier Médical
+          </a>
+        </div>
+      </header>
+
+      @if (loading()) {
+        <div class="loading-state">Chargement du profil patient...</div>
+      } @else if (error()) {
+        <div class="error-state glass">
+          <lucide-icon [img]="AlertCircle" size="48"></lucide-icon>
+          <p>{{ error() }}</p>
+        </div>
+      } @else {
+        <div class="profile-grid">
+          <!-- INFO CARD -->
+          <aside class="info-aside">
+            <div class="profile-card glass fade-in">
+              <div class="avatar-large">
+                {{ data()?.record?.patient?.firstName[0] }}{{ data()?.record?.patient?.lastName[0] }}
+              </div>
+              <h2>{{ data()?.record?.patient?.firstName }} {{ data()?.record?.patient?.lastName }}</h2>
+              <span class="status-badge" [class]="data()?.record?.status">{{ data()?.record?.status }}</span>
+              
+              <div class="contact-list">
+                <div class="contact-item">
+                  <lucide-icon [img]="Mail" size="16"></lucide-icon>
+                  <span>{{ data()?.record?.patient?.email }}</span>
+                </div>
+                <div class="contact-item">
+                  <lucide-icon [img]="Phone" size="16"></lucide-icon>
+                  <span>{{ data()?.record?.patient?.phone || 'Non renseigné' }}</span>
+                </div>
+                <div class="contact-item">
+                  <lucide-icon [img]="MapPin" size="16"></lucide-icon>
+                  <span>{{ data()?.record?.patient?.address || 'Adresse non renseignée' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-stats glass fade-in" style="animation-delay: 0.1s">
+              <h3>Détails Médicaux</h3>
+              <div class="detail-row">
+                <span class="label">Cancer</span>
+                <span class="val">{{ data()?.record?.cancerType || 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Diagnostic</span>
+                <span class="val">{{ data()?.record?.diagnosis || 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Âge</span>
+                <span class="val">{{ age() }} ans</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- MAIN CONTENT -->
+          <main class="main-content">
+            <!-- TREATMENTS -->
+            <section class="panel glass fade-in" style="animation-delay: 0.2s">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="Pill" size="20"></lucide-icon> Traitements en cours</h3>
+              </div>
+              <div class="treatment-grid">
+                <div class="treatment-card" *ngFor="let t of data()?.treatments">
+                  <div class="t-head">
+                    <strong>{{ t.name }}</strong>
+                    <span class="t-status active">{{ t.status }}</span>
+                  </div>
+                  <p class="small muted">{{ t.dosage }} - {{ t.frequency }}</p>
+                  <p class="small muted" *ngIf="t.endsAt">Jusqu'au {{ t.endsAt | date:'dd/MM/yy' }}</p>
+                </div>
+                <div class="empty" *ngIf="!data()?.treatments?.length">Aucun traitement actif.</div>
+              </div>
+            </section>
+
+            <!-- ANALYSES / DOCUMENTS -->
+            <section class="panel glass fade-in" style="animation-delay: 0.3s">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="FileText" size="20"></lucide-icon> Analyses & Documents</h3>
+              </div>
+              <div class="doc-list">
+                <div class="doc-item" *ngFor="let doc of data()?.documents">
+                  <div class="doc-icon">📄</div>
+                  <div class="doc-info">
+                    <strong>{{ doc.originalName }}</strong>
+                    <p class="small muted">{{ doc.documentType }} · {{ doc.createdAt | date:'shortDate' }}</p>
+                  </div>
+                  <a [href]="doc.fileUrl" target="_blank" class="view-link">Voir</a>
+                </div>
+                <div class="empty" *ngIf="!data()?.documents?.length">Aucun document disponible.</div>
+              </div>
+            </section>
+
+            <!-- HISTORY TIMELINE -->
+            <section class="panel glass fade-in" style="animation-delay: 0.4s">
+              <div class="panel-head">
+                <h3><lucide-icon [img]="Calendar" size="20"></lucide-icon> Historique du suivi</h3>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item" *ngFor="let event of data()?.record?.timeline">
+                  <div class="time">{{ event.date | date:'dd/MM/yy' }}</div>
+                  <div class="dot"></div>
+                  <div class="content">
+                    <strong>{{ event.title }}</strong>
+                    <p class="small">{{ event.description }}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      }
+    </div>

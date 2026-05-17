@@ -1,0 +1,74 @@
+.admin-users-container-pro { padding: 40px; }
+    
+    .page-header-pro { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+    .eyebrow { color: #f97316; font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+    h1 { font-size: 2.2rem; color: white; margin: 8px 0; }
+    .muted { color: #64748b; }
+    .h-actions { display: flex; gap: 12px; }
+
+    .stats-grid-pro { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .stat-card-pro { padding: 25px; border-radius: 20px; display: flex; align-items: center; gap: 20px; }
+    .s-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+    .s-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+    .s-icon.green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .s-icon.orange { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+    .stat-card-pro.alert.active { border-color: #f97316; background: rgba(249, 115, 22, 0.05); }
+    .s-info strong { display: block; font-size: 1.8rem; color: white; }
+    .s-info span { font-size: 0.8rem; color: #64748b; font-weight: 700; }
+
+    .list-card-pro { border-radius: 24px; overflow: hidden; }
+    .list-tools { padding: 20px 30px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; }
+    .search-wrap-pro { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); padding: 8px 16px; border-radius: 12px; flex: 1; max-width: 400px; }
+    .search-wrap-pro input { background: transparent; border: none; color: white; outline: none; flex: 1; font-size: 0.9rem; }
+    
+    .filter-wrap-pro { display: flex; gap: 10px; }
+    .filter-wrap-pro select { background: #1e293b; color: white; border: 1px solid var(--line); border-radius: 10px; padding: 0 15px; font-weight: 600; }
+    .btn-toggle { background: #1e293b; color: #64748b; border: 1px solid var(--line); border-radius: 10px; padding: 0 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-toggle.active { background: #f97316; color: white; border-color: #f97316; }
+
+    .table-scroll-pro { overflow-x: auto; }
+    .table-pro { width: 100%; border-collapse: collapse; }
+    .table-pro th { padding: 15px 30px; text-align: left; font-size: 0.7rem; color: #64748b; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+    .table-pro td { padding: 15px 30px; border-bottom: 1px solid var(--line); }
+    
+    .u-cell { display: flex; align-items: center; gap: 15px; }
+    .u-avatar { width: 40px; height: 40px; border-radius: 10px; background: #1e293b; color: #3b82f6; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; }
+    .u-info strong { display: block; color: white; font-size: 0.95rem; }
+    .u-info span { font-size: 0.8rem; color: #64748b; }
+
+    .role-chip, .status-chip { padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+    .role-chip.admin { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .role-chip.doctor { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+    .role-chip.patient { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+
+    .status-chip.active { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .status-chip.pending_admin { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+    .status-chip.suspended { background: #1e293b; color: #64748b; }
+
+    .u-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .btn-approve { background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.7rem; cursor: pointer; }
+    .btn-icon { width: 32px; height: 32px; background: #1e293b; border: 1px solid var(--line); color: #64748b; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .btn-icon:hover { color: white; border-color: #3b82f6; }
+    .btn-icon.suspend:hover { border-color: #ef4444; color: #ef4444; }
+
+    .modal-backdrop-pro { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content-pro { background: #0f172a; width: 100%; max-width: 500px; border-radius: 24px; padding: 30px; border: 1px solid var(--line); }
+    .modal-content-pro header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .modal-content-pro header h2 { font-size: 1.2rem; margin: 0; }
+    .modal-content-pro header button { background: transparent; border: none; color: #64748b; cursor: pointer; }
+    .modal-footer-pro { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+
+    .btn { padding: 10px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+    .btn-primary { background: #3b82f6; color: white; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3); }
+    .btn-secondary { background: #1e293b; color: white; border: 1px solid var(--line); }
+    
+    .form-grid-pro { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .f-group { display: flex; flex-direction: column; gap: 8px; }
+    .f-group.full { grid-column: 1 / -1; }
+    .f-group label { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .f-group input, .f-group select { background: #1e293b; border: 1px solid var(--line); border-radius: 10px; padding: 10px; color: white; }
+
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .pulse { animation: pulse 2s infinite; }

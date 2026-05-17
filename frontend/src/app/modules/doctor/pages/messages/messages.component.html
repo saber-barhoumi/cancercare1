@@ -1,0 +1,79 @@
+<div class="messaging-container glass">
+  
+  <!-- LEFT: CONVERSATIONS LIST -->
+  <aside class="conv-list">
+    <div class="list-header">
+      <h2>Messages</h2>
+      <div class="search-box">
+        <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+        <input type="text" placeholder="Rechercher un patient..." (input)="searchQuery.set($any($event.target).value)">
+      </div>
+    </div>
+
+    <div class="conversations">
+      @for (c of filteredConversations(); track c._id) {
+        <div class="conv-item" [class.active]="activeConversation()?._id === c._id" (click)="selectConversation(c)">
+          <div class="avatar">{{ getInitials(c.patient) }}</div>
+          <div class="conv-body">
+            <div class="conv-top">
+              <strong class="name">{{ c.patient?.firstName }} {{ c.patient?.lastName }}</strong>
+              <span class="time">{{ (c.lastMessageAt || c.updatedAt) | date:'HH:mm' }}</span>
+            </div>
+            <p class="last-msg">{{ c.lastMessage || 'Nouvelle conversation' }}</p>
+          </div>
+          @if (c.unreadCount > 0) {
+            <span class="unread-badge">{{ c.unreadCount }}</span>
+          }
+        </div>
+      } @empty {
+        <div class="empty-list">Aucune conversation trouvée.</div>
+      }
+    </div>
+  </aside>
+
+  <!-- RIGHT: CHAT AREA -->
+  <main class="chat-area">
+    @if (activeConversation()) {
+      <header class="chat-header">
+        <div class="p-info">
+          <div class="avatar">{{ getInitials(activeConversation().patient) }}</div>
+          <div>
+            <h3>{{ activeConversation().patient?.firstName }} {{ activeConversation().patient?.lastName }}</h3>
+            <span class="status online">En ligne</span>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="btn-icon"><lucide-icon [img]="iconVideo" size="20"></lucide-icon></button>
+          <button class="btn-icon"><lucide-icon [img]="iconPhone" size="20"></lucide-icon></button>
+          <button class="btn-icon"><lucide-icon [img]="iconMore" size="20"></lucide-icon></button>
+        </div>
+      </header>
+
+      <div class="messages-viewport" #scrollContainer>
+        @for (m of messages(); track m._id) {
+          <div class="msg-row" [class.mine]="m.senderId === currentUser()?.id">
+            <div class="msg-bubble">
+              <p>{{ m.body || m.content }}</p>
+              <span class="msg-time">{{ m.createdAt | date:'HH:mm' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <footer class="chat-footer">
+        <button class="btn-icon"><lucide-icon [img]="iconPaperclip" size="20"></lucide-icon></button>
+        <input type="text" placeholder="Écrivez votre message..." [(ngModel)]="newMessage" (keyup.enter)="sendMessage()">
+        <button class="btn-send" (click)="sendMessage()">
+          <lucide-icon [img]="iconSend" size="20"></lucide-icon>
+        </button>
+      </footer>
+    } @else {
+      <div class="no-selection">
+        <lucide-icon [img]="MessageSquare" size="64"></lucide-icon>
+        <h2>Sélectionnez une conversation</h2>
+        <p>Choisissez un patient dans la liste pour démarrer une discussion sécurisée.</p>
+      </div>
+    }
+  </main>
+
+</div>

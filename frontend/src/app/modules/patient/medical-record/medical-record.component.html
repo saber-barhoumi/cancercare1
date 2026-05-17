@@ -1,0 +1,245 @@
+<section class="medical-record-page">
+      <div class="page-header">
+        <div>
+          <h1>🏥 Dossier Médical</h1>
+          <p>Consultation en lecture seule de votre dossier médical complet</p>
+        </div>
+        <button class="btn-download" (click)="downloadPDF()">
+          <lucide-icon [img]="Download" size="20"></lucide-icon>
+          Télécharger PDF
+        </button>
+      </div>
+
+      @if (loading()) {
+        <div class="loading">Chargement du dossier médical...</div>
+      }
+
+      @if (error()) {
+        <div class="error-message">{{ error() }}</div>
+      }
+
+      @if (record()) {
+        <div class="content-grid">
+          <!-- Informations Générales -->
+          <section class="panel info-panel">
+            <h2>📋 Informations Générales</h2>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="label">Patient</span>
+                <strong>{{ record()?.patient?.firstName }} {{ record()?.patient?.lastName }}</strong>
+              </div>
+              <div class="info-item">
+                <span class="label">Date de naissance</span>
+                <strong>{{ record()?.patient?.patientProfile?.birthDate | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              <div class="info-item">
+                <span class="label">Diagnostic</span>
+                <strong>{{ record()?.diagnosis || 'Non renseigné' }}</strong>
+              </div>
+              <div class="info-item">
+                <span class="label">Type de cancer</span>
+                <strong>{{ record()?.cancerType || 'Non renseigné' }}</strong>
+              </div>
+              <div class="info-item">
+                <span class="label">Date de diagnostic</span>
+                <strong>{{ record()?.patient?.patientProfile?.diagnosisDate | date:'dd/MM/yyyy' }}</strong>
+              </div>
+              <div class="info-item">
+                <span class="label">Statut</span>
+                <span class="status-badge" [class]="record()?.status">{{ record()?.status }}</span>
+              </div>
+              <div class="info-item full">
+                <span class="label">Médecin traitant</span>
+                <strong>Dr. {{ record()?.doctor?.firstName }} {{ record()?.doctor?.lastName }}</strong>
+              </div>
+              <div class="info-item full">
+                <span class="label">Allergies</span>
+                <div class="allergies-list">
+                  @for (allergy of record()?.patient?.patientProfile?.allergies || []; track allergy) {
+                    <span class="allergy-tag">{{ allergy }}</span>
+                  } @empty {
+                    <span class="no-data">Aucune allergie connue</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Timeline Médicale -->
+          <section class="panel timeline-panel">
+            <h2>📅 Timeline Médicale</h2>
+            <div class="timeline">
+              @for (event of record()?.timeline || []; track $index) {
+                <div class="timeline-item" [class]="event.type">
+                  <div class="timeline-marker">
+                    @if (event.type === 'diagnosis') {
+                      <lucide-icon [img]="Activity" size="20"></lucide-icon>
+                    } @else if (event.type === 'treatment') {
+                      <lucide-icon [img]="Pill" size="20"></lucide-icon>
+                    } @else {
+                      <lucide-icon [img]="Calendar" size="20"></lucide-icon>
+                    }
+                  </div>
+                  <div class="timeline-content">
+                    <span class="timeline-date">{{ event.date | date:'dd/MM/yyyy' }}</span>
+                    <h4>{{ event.title }}</h4>
+                    <p>{{ event.description }}</p>
+                  </div>
+                </div>
+              } @empty {
+                <p class="no-data">Aucun événement enregistré</p>
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- Analyses Médicales -->
+        <section class="panel">
+          <h2>🔬 Historique des Analyses</h2>
+          <div class="analyses-grid">
+            @for (analysis of record()?.analyses || []; track $index) {
+              <div class="analysis-card">
+                <div class="analysis-header">
+                  <h3>{{ analysis.title }}</h3>
+                  <span class="analysis-date">{{ analysis.date | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <p class="analysis-result">{{ analysis.result }}</p>
+                @if (analysis.fileUrl) {
+                  <a [href]="analysis.fileUrl" target="_blank" class="analysis-link">
+                    <lucide-icon [img]="FileText" size="16"></lucide-icon>
+                    Voir le document
+                  </a>
+                }
+              </div>
+            } @empty {
+              <p class="no-data">Aucune analyse enregistrée</p>
+            }
+          </div>
+        </section>
+
+        <!-- Traitements -->
+        <section class="panel">
+          <h2>💊 Traitements</h2>
+          <div class="treatments-section">
+            <h3>Traitements Actuels</h3>
+            <div class="treatments-grid">
+              @for (treatment of activeTreatments(); track treatment._id) {
+                <div class="treatment-card active">
+                  <div class="treatment-header">
+                    <h4>{{ treatment.name }}</h4>
+                    <span class="status-badge active">Actif</span>
+                  </div>
+                  <div class="treatment-details">
+                    <p><strong>Dosage:</strong> {{ treatment.dosage }}</p>
+                    <p><strong>Fréquence:</strong> {{ treatment.frequency }}</p>
+                    @if (treatment.startsAt) {
+                      <p><strong>Début:</strong> {{ treatment.startsAt | date:'dd/MM/yyyy' }}</p>
+                    }
+                    @if (treatment.endsAt) {
+                      <p><strong>Fin:</strong> {{ treatment.endsAt | date:'dd/MM/yyyy' }}</p>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="no-data">Aucun traitement actif</p>
+              }
+            </div>
+
+            <h3>Traitements Passés</h3>
+            <div class="treatments-grid">
+              @for (treatment of pastTreatments(); track treatment._id) {
+                <div class="treatment-card past">
+                  <div class="treatment-header">
+                    <h4>{{ treatment.name }}</h4>
+                    <span class="status-badge" [class]="treatment.status">{{ treatment.status }}</span>
+                  </div>
+                  <div class="treatment-details">
+                    <p><strong>Dosage:</strong> {{ treatment.dosage }}</p>
+                    <p><strong>Fréquence:</strong> {{ treatment.frequency }}</p>
+                    @if (treatment.startsAt) {
+                      <p><strong>Période:</strong> {{ treatment.startsAt | date:'dd/MM/yyyy' }} - {{ treatment.endsAt | date:'dd/MM/yyyy' }}</p>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="no-data">Aucun traitement passé</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Ordonnances -->
+        <section class="panel">
+          <h2>📄 Ordonnances Médicales</h2>
+          <div class="prescriptions-grid">
+            @for (doc of prescriptions(); track doc._id) {
+              <div class="prescription-card">
+                <div class="prescription-icon">📋</div>
+                <div class="prescription-info">
+                  <h4>{{ doc.originalName }}</h4>
+                  <p>{{ doc.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+                  <span class="prescription-type">{{ doc.documentType }}</span>
+                </div>
+                <a [href]="doc.fileUrl" target="_blank" class="btn-view">
+                  <lucide-icon [img]="FileText" size="16"></lucide-icon>
+                  Voir
+                </a>
+              </div>
+            } @empty {
+              <p class="no-data">Aucune ordonnance disponible</p>
+            }
+          </div>
+        </section>
+
+        <!-- Documents Médicaux -->
+        <section class="panel">
+          <h2>📁 Documents Médicaux</h2>
+          <div class="documents-grid">
+            @for (doc of documents(); track doc._id) {
+              <div class="document-card">
+                <div class="document-icon">
+                  @if (doc.documentType === 'mri') {
+                    🧠
+                  } @else if (doc.documentType === 'ct_scan') {
+                    🔬
+                  } @else if (doc.documentType === 'analysis') {
+                    📊
+                  } @else {
+                    📄
+                  }
+                </div>
+                <div class="document-info">
+                  <h4>{{ doc.originalName }}</h4>
+                  <p>{{ doc.createdAt | date:'dd/MM/yyyy' }}</p>
+                  <span class="doc-type">{{ getDocTypeLabel(doc.documentType) }}</span>
+                </div>
+                <a [href]="doc.fileUrl" target="_blank" class="btn-view">Voir</a>
+              </div>
+            } @empty {
+              <p class="no-data">Aucun document médical</p>
+            }
+          </div>
+        </section>
+
+        <!-- Résumé Attachments -->
+        <section class="panel">
+          <h2>📎 Fichiers Attachés</h2>
+          <div class="attachments-list">
+            @for (attachment of record()?.attachments || []; track $index) {
+              <div class="attachment-item">
+                <lucide-icon [img]="FileText" size="20"></lucide-icon>
+                <div class="attachment-info">
+                  <strong>{{ attachment.label }}</strong>
+                  <span>{{ attachment.uploadedAt | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <a [href]="attachment.fileUrl" target="_blank" class="btn-download-small">
+                  <lucide-icon [img]="Download" size="16"></lucide-icon>
+                </a>
+              </div>
+            } @empty {
+              <p class="no-data">Aucun fichier attaché</p>
+            }
+          </div>
+        </section>
+      }
+    </section>

@@ -1,0 +1,111 @@
+<div class="stats-page fade-in">
+  <header class="page-header">
+    <div>
+      <h1>Statistiques Plateforme</h1>
+      <p class="muted">Analysez l'utilisation, la croissance et l'engagement des utilisateurs.</p>
+    </div>
+    <div class="h-actions">
+      <button class="btn btn-secondary" (click)="exportData()">
+        <lucide-icon [img]="iconDownload" size="18"></lucide-icon> Exporter Excel
+      </button>
+      <div class="time-selector glass">
+        <lucide-icon [img]="iconCalendar" size="16"></lucide-icon>
+        <select [ngModel]="timeRange()" (ngModelChange)="onTimeRangeChange($event)">
+          <option value="24h">Dernières 24h</option>
+          <option value="7d">7 derniers jours</option>
+          <option value="30d">30 derniers jours</option>
+          <option value="1y">Cette année</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- QUICK METRICS -->
+  <div class="metrics-row">
+    @for (m of metrics(); track m.label) {
+      <div class="mini-stat glass">
+        <div class="ms-icon"><lucide-icon [img]="m.icon" size="20"></lucide-icon></div>
+        <div class="ms-meta">
+          <span class="ms-label">{{ m.label }}</span>
+          <h3 class="ms-value">{{ m.value }}</h3>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- CHARTS GRID -->
+  <div class="charts-grid">
+    <section class="chart-card glass">
+      <div class="card-head">
+        <h3>Vue d'ensemble</h3>
+        <button class="btn-icon" (click)="filterChart()"><lucide-icon [img]="iconFilter" size="16"></lucide-icon></button>
+      </div>
+      <div class="chart-placeholder">
+        <div class="bars">
+          <div class="bar" [style.height.%]="patientPercent()" title="Patients"></div>
+          <div class="bar" [style.height.%]="doctorPercent()" title="Médecins"></div>
+          <div class="bar" [style.height.%]="stats().appointments ? 50 : 10" title="RDV"></div>
+          <div class="bar" [style.height.%]="stats().messages ? 60 : 10" title="Messages"></div>
+          <div class="bar" [style.height.%]="stats().resources ? 40 : 10" title="Ressources"></div>
+          <div class="bar" [style.height.%]="stats().documents ? 70 : 10" title="Documents"></div>
+        </div>
+        <div class="bar-labels">
+          <span>Patients</span><span>Médecins</span><span>RDV</span><span>Messages</span><span>Ressources</span><span>Documents</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-card glass">
+      <div class="card-head">
+        <h3>Répartition par Rôle</h3>
+        <lucide-icon [img]="iconPie" size="18" class="muted"></lucide-icon>
+      </div>
+      <div class="chart-placeholder flex-center">
+        <div class="donut-ring">
+          <div class="donut-center">
+            <strong>{{ stats().users }}</strong>
+            <span>Total</span>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot blue"></span> Patients ({{ patientPercent() }}%)</div>
+          <div class="legend-item"><span class="dot green"></span> Médecins ({{ doctorPercent() }}%)</div>
+          <div class="legend-item"><span class="dot red"></span> Admins ({{ 100 - patientPercent() - doctorPercent() }}%)</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DETAILS -->
+  <section class="details-section glass">
+    <div class="card-head">
+      <h3>Détails de la plateforme</h3>
+    </div>
+    <div class="details-grid">
+      <div class="detail-item">
+        <label>Documents médicaux</label>
+        <strong>{{ stats().documents || 0 }}</strong>
+      </div>
+      <div class="detail-item">
+        <label>IRM</label>
+        <strong>{{ stats().mri || 0 }}</strong>
+      </div>
+      <div class="detail-item">
+        <label>Scanners</label>
+        <strong>{{ stats().scans || 0 }}</strong>
+      </div>
+      <div class="detail-item">
+        <label>Ordonnances</label>
+        <strong>{{ stats().prescriptions || 0 }}</strong>
+      </div>
+      <div class="detail-item">
+        <label>Échecs OCR</label>
+        <strong>{{ stats().ocrFailures || 0 }}</strong>
+      </div>
+      <div class="detail-item">
+        <label>Médecins en attente</label>
+        <strong>{{ stats().pendingDoctors || 0 }}</strong>
+      </div>
+    </div>
+  </section>
+</div>

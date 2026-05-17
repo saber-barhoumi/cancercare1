@@ -1,0 +1,94 @@
+<div class="messages-hub">
+      
+  <div class="chat-layout">
+    
+    <!-- SIDEBAR: LISTE DES CONVERSATIONS -->
+    <aside class="conversations-sidebar">
+      <div class="sidebar-header">
+        <h2>Messages</h2>
+        <div class="search-bar">
+          <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+          <input type="text" placeholder="Rechercher..." [(ngModel)]="searchQuery">
+        </div>
+      </div>
+
+      <div class="conversations-list">
+        <div class="conv-item" 
+             *ngFor="let conv of filteredConversations()"
+             [class.active]="selectedDoctor()?._id === conv.doctor?._id"
+             (click)="selectConversation(conv)">
+          <div class="avatar-container">
+            <div class="avatar">{{ conv.doctor?.firstName[0] }}{{ conv.doctor?.lastName[0] }}</div>
+            <div class="status-indicator online"></div>
+          </div>
+          <div class="conv-info">
+            <div class="conv-header">
+              <span class="name">Dr. {{ conv.doctor?.firstName }} {{ conv.doctor?.lastName }}</span>
+              <span class="time">{{ conv.lastMessage?.createdAt | date:'HH:mm' }}</span>
+            </div>
+            <p class="last-msg">{{ conv.lastMessage?.body || 'Pas de message' }}</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN: CHAT WINDOW -->
+    <main class="chat-window">
+      <ng-container *ngIf="selectedDoctor(); else noChat">
+        <header class="chat-header">
+          <div class="doctor-profile">
+            <div class="avatar">{{ selectedDoctor()?.firstName[0] }}{{ selectedDoctor()?.lastName[0] }}</div>
+            <div>
+              <h3>Dr. {{ selectedDoctor()?.firstName }} {{ selectedDoctor()?.lastName }}</h3>
+              <span class="status">En ligne</span>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button class="btn-icon"><lucide-icon [img]="iconPhone" size="20"></lucide-icon></button>
+            <button class="btn-icon"><lucide-icon [img]="iconVideo" size="20"></lucide-icon></button>
+            <button class="btn-icon"><lucide-icon [img]="iconMore" size="20"></lucide-icon></button>
+          </div>
+        </header>
+
+        <div class="messages-container" #scrollContainer>
+          <div class="message-group" *ngFor="let msg of activeMessages()">
+            <div class="message" [class.own]="isOwn(msg)">
+              <div class="msg-content">
+                <p>{{ msg.body }}</p>
+                <div class="msg-footer">
+                  <span class="time">{{ msg.createdAt | date:'HH:mm' }}</span>
+                  <lucide-icon [img]="iconCheckCheck" size="14" *ngIf="isOwn(msg)" [class.read]="msg.readAt"></lucide-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="chat-footer">
+          <button class="btn-icon"><lucide-icon [img]="iconPaperclip" size="20"></lucide-icon></button>
+          <div class="input-wrapper">
+            <input type="text" 
+                   [(ngModel)]="newMessage" 
+                   (keyup.enter)="sendMessage()"
+                   placeholder="Écrivez votre message ici...">
+            <button class="btn-icon"><lucide-icon [img]="iconSmile" size="20"></lucide-icon></button>
+          </div>
+          <button class="btn-send" (click)="sendMessage()" [disabled]="!newMessage.trim() || sending()">
+            <lucide-icon [img]="iconSend" size="20" *ngIf="!sending()"></lucide-icon>
+            <lucide-icon [img]="iconPlus" size="20" class="spin" *ngIf="sending()"></lucide-icon>
+          </button>
+        </footer>
+      </ng-container>
+
+      <ng-template #noChat>
+        <div class="no-chat">
+          <lucide-icon [img]="iconMessageSquare" size="64"></lucide-icon>
+          <h2>Sélectionnez une conversation</h2>
+          <p>Choisissez un médecin dans la liste pour commencer à discuter.</p>
+        </div>
+      </ng-template>
+    </main>
+
+  </div>
+
+</div>

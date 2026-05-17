@@ -1,0 +1,63 @@
+<section class="about-hero">
+  <div class="container">
+    <span class="badge">Notre Histoire</span>
+    <h1>L'Innovation au Service de <span>Votre Santé</span></h1>
+    <p class="subtitle">CancerCare redéfinit l'accompagnement des patients oncologiques grâce à une synergie entre expertise médicale et technologie de pointe.</p>
+  </div>
+</section>
+
+<section class="mission-section">
+  <div class="container">
+    <div class="mission-grid">
+      <div class="mission-text">
+        <span class="section-tag">Notre Mission</span>
+        <h2>Simplifier votre parcours de soins, <span>chaque jour</span>.</h2>
+        <p>CancerCare n'est pas seulement une plateforme numérique ; c'est un compagnon de route. Nous croyons que chaque patient mérite un suivi ultra-personnalisé, une information transparente et un soutien humain inébranlable.</p>
+        
+        <div class="stats-grid">
+          <div class="stat-card" *ngFor="let stat of stats">
+            <span class="stat-value">{{stat.value}}</span>
+            <span class="stat-label">{{stat.label}}</span>
+          </div>
+        </div>
+      </div>
+      <div class="mission-image">
+        <div class="image-stack">
+          <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80" alt="Soin Médical" class="img-main">
+          <div class="floating-info">
+            <div class="icon-box">⭐</div>
+            <div>
+              <strong>Excellence</strong>
+              <p>Certifié par les oncologues</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="values-section">
+  <div class="container">
+    <div class="values-header">
+      <h2>Pourquoi nous <span>faire confiance</span> ?</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon">🔬</div>
+        <h3>Analyse IA</h3>
+        <p>Des algorithmes de pointe pour aider à l'interprétation de vos bilans médicaux.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🤝</div>
+        <h3>Soutien Humain</h3>
+        <p>Une communauté et des experts à votre écoute pour ne jamais vous sentir seul.</p>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🔒</div>
+        <h3>Sécurité Totale</h3>
+        <p>Vos données de santé sont cryptées et protégées selon les normes les plus strictes.</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+<section class="cc-page notifications-page fade-in">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Centre d'alertes</span>
+          <h1>Mes Notifications</h1>
+          <p class="muted">Suivez vos nouveaux traitements, rendez-vous et documents médicaux.</p>
+        </div>
+        <button class="cc-btn cc-btn-secondary" (click)="markAllAsRead()" [disabled]="notifications().length === 0">
+          Tout marquer comme lu
+        </button>
+      </header>
+
+      <div class="notifications-list">
+        @for (n of notifications(); track n._id) {
+          <article class="notif-card" [class.unread]="!n.read">
+            <div class="notif-icon" [ngClass]="n.type">
+              <lucide-icon [img]="getIcon(n.type)" size="20"></lucide-icon>
+            </div>
+            <div class="notif-content">
+              <div class="notif-header">
+                <h3>{{ n.title }}</h3>
+                <span class="notif-date">{{ n.createdAt | date:'short' }}</span>
+              </div>
+              <p>{{ n.body }}</p>
+            </div>
+            <div class="notif-actions">
+              <button class="icon-btn" (click)="deleteNotif(n._id)" title="Supprimer">
+                <lucide-icon [img]="Trash2" size="16"></lucide-icon>
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <lucide-icon [img]="Bell" size="48"></lucide-icon>
+            </div>
+            <h2>Aucune notification</h2>
+            <p>Vous êtes à jour ! Vos futures alertes apparaîtront ici.</p>
+          </div>
+        }
+      </div>
+    </section>

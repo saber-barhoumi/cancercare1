@@ -1,0 +1,114 @@
+<div class="page">
+
+  <!-- HEADER STATS -->
+  <section class="stats">
+
+    <div class="card">
+      <span>Utilisateurs</span>
+      <b>{{ stats()?.users || 0 }}</b>
+    </div>
+
+    <div class="card">
+      <span>Patients</span>
+      <b>{{ stats()?.patients || 0 }}</b>
+    </div>
+
+    <div class="card">
+      <span>Médecins actifs</span>
+      <b>{{ stats()?.activeDoctors || 0 }}</b>
+    </div>
+
+    <div class="card">
+      <span>Documents</span>
+      <b>{{ stats()?.documents || 0 }}</b>
+    </div>
+
+  </section>
+
+  <!-- ALERTS -->
+  @if (message()) {
+    <div class="alert success">{{ message() }}</div>
+  }
+
+  @if (error()) {
+    <div class="alert error">{{ error() }}</div>
+  }
+
+  <!-- USERS -->
+  <section class="panel">
+    <h2>Utilisateurs</h2>
+
+    @for (user of users(); track user._id) {
+      <div class="row">
+
+        <div>
+          <b>{{ user.firstName }} {{ user.lastName }}</b>
+          <small>{{ user.email }} • {{ user.role }} • {{ user.status }}</small>
+        </div>
+
+        <div class="actions">
+          <button (click)="setStatus(user._id, 'active')">Activer</button>
+          <button class="danger" (click)="setStatus(user._id, 'suspended')">Suspendre</button>
+        </div>
+
+      </div>
+    }
+
+  </section>
+
+  <!-- DOCTORS -->
+  <section class="panel">
+    <h2>Médecins en attente</h2>
+
+    @for (doctor of pendingDoctors(); track doctor._id) {
+      <div class="row">
+
+        <div>
+          <b>{{ doctor.firstName }} {{ doctor.lastName }}</b>
+          <small>
+            {{ doctor.email }} • {{ doctor.doctorProfile?.specialty || 'Non défini' }}
+          </small>
+        </div>
+
+        <button class="primary" (click)="validateDoctor(doctor._id)">
+          Valider
+        </button>
+
+      </div>
+    } @empty {
+      <p class="empty">Aucun médecin en attente</p>
+    }
+
+  </section>
+
+  <!-- GLOBAL STATS -->
+  <section class="panel">
+    <h2>Statistiques globales</h2>
+
+    <div class="stats small">
+
+      <div class="card">
+        <span>RDV</span>
+        <b>{{ stats()?.appointments || 0 }}</b>
+      </div>
+
+      <div class="card">
+        <span>Messages</span>
+        <b>{{ stats()?.messages || 0 }}</b>
+      </div>
+
+      <div class="card">
+        <span>Ressources</span>
+        <b>{{ stats()?.resources || 0 }}</b>
+      </div>
+
+      <div class="card">
+        <span>À valider</span>
+        <b>{{ stats()?.pendingDoctors || 0 }}</b>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

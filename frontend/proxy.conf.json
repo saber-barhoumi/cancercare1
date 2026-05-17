@@ -1,0 +1,11 @@
+{
+  "/api/gemini/**": {
+    "target": "https://generativelanguage.googleapis.com",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/gemini": ""
+    },
+    "logLevel": "debug"
+  }
+}

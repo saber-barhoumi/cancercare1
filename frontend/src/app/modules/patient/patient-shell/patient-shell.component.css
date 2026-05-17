@@ -1,0 +1,112 @@
+/* HEADER */
+    .header {
+      height: 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      backdrop-filter: blur(12px);
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      margin-right: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cc-nav-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cc-nav-btn:hover {
+      transform: translateY(-2px);
+      background: var(--line);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cc-nav-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .cc-nav-btn.danger {
+      color: var(--danger);
+    }
+    .cc-nav-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.05);
+      border-color: var(--danger);
+    }
+
+    .badge { background: #ef4444; color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
+
+    /* CONTENT */
+    .content {
+      min-height: calc(100vh - 136px);
+      background: var(--bg);
+    }
+
+    /* FOOTER */
+    .footer {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 1000px) {
+      .nav, .ai, .messages { display: none; }
+      .header { padding: 0 20px; }
+    }

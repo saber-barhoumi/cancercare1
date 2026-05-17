@@ -1,0 +1,146 @@
+<div class="appointments-hub">
+      
+  <header class="section-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <lucide-icon [img]="iconCalendar" size="24"></lucide-icon>
+      </div>
+      <div>
+        <h1>Rendez-vous</h1>
+        <p>Planifiez et gérez vos consultations médicales.</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-planning" (click)="openPlanningModal()">
+        <lucide-icon [img]="iconCalendarRange" size="18"></lucide-icon>
+        Voir les disponibilités
+      </button>
+      <button class="btn-primary" (click)="openRequestModal()">
+        <lucide-icon [img]="iconPlus" size="18"></lucide-icon>
+        Demander un rendez-vous
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button [class.active]="activeTab() === 'upcoming'" (click)="activeTab.set('upcoming')">
+      À venir
+      <span class="badge" *ngIf="confirmedCount() > 0">{{ confirmedCount() }}</span>
+    </button>
+    <button [class.active]="activeTab() === 'pending'" (click)="activeTab.set('pending')">
+      En attente
+      <span class="badge warning" *ngIf="pendingCount() > 0">{{ pendingCount() }}</span>
+    </button>
+    <button [class.active]="activeTab() === 'history'" (click)="activeTab.set('history')">
+      Historique
+    </button>
+  </div>
+
+  <div class="main-content">
+    
+    <div class="apts-list" *ngIf="filteredApts().length > 0; else emptyState">
+      <div class="apt-card fade-in" *ngFor="let apt of filteredApts()">
+        <div class="apt-date">
+          <span class="day">{{ apt.startsAt | date:'dd' }}</span>
+          <span class="month">{{ apt.startsAt | date:'MMM' }}</span>
+        </div>
+        
+        <div class="apt-info">
+          <div class="doc-info">
+            <div class="doc-avatar">{{ apt.doctor?.firstName[0] }}{{ apt.doctor?.lastName[0] }}</div>
+            <div>
+              <h3>Dr. {{ apt.doctor?.firstName }} {{ apt.doctor?.lastName }}</h3>
+              <p class="specialty">{{ apt.doctor?.doctorProfile?.specialty }}</p>
+            </div>
+          </div>
+          
+          <div class="apt-details">
+            <div class="detail-item">
+              <lucide-icon [img]="iconClock" size="16"></lucide-icon>
+              {{ apt.startsAt | date:'HH:mm' }}
+            </div>
+            <div class="detail-item">
+              <lucide-icon [img]="apt.location === 'teleconsultation' ? iconVideo : iconMapPin" size="16"></lucide-icon>
+              {{ apt.location === 'teleconsultation' ? 'Téléconsultation' : (apt.doctor?.doctorProfile?.hospital || 'Cabinet') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="apt-status">
+          <span class="status-tag" [class]="apt.status">{{ statusLabel(apt.status) }}</span>
+          <button class="btn-cancel" *ngIf="apt.status !== 'cancelled' && apt.status !== 'done' && apt.status !== 'refused'" (click)="cancelAppointment(apt._id)">
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <h3>Aucun rendez-vous</h3>
+        <p>Vous n'avez pas de rendez-vous dans cette catégorie.</p>
+        <button class="btn-secondary" (click)="openRequestModal()">Prendre rendez-vous</button>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <!-- REQUEST MODAL -->
+  <div class="modal-overlay" *ngIf="showModal()" (click)="showModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Demander un rendez-vous</h2>
+        <button class="close-btn" (click)="showModal.set(false)"><lucide-icon [img]="iconX"></lucide-icon></button>
+      </div>
+      
+      <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
+        <div class="form-group">
+          <label>Chercher un médecin</label>
+          <div class="search-input">
+            <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+            <input type="text" formControlName="doctorSearch" (input)="onDoctorSearch($event)" placeholder="Nom ou email...">
+          </div>
+          
+          <div class="dropdown" *ngIf="showDoctorDropdown()">
+            <div class="dropdown-item" *ngFor="let doc of filteredDoctors()" (click)="selectDoctor(doc)">
+              Dr. {{ doc.firstName }} {{ doc.lastName }} ({{ doc.doctorProfile?.specialty }})
+            </div>
+          </div>
+        </div>
+
+        <div class="selected-doctor" *ngIf="selectedDoctor()">
+          <p>Médecin sélectionné : <strong>Dr. {{ selectedDoctor().firstName }} {{ selectedDoctor().lastName }}</strong></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date souhaitée</label>
+            <input type="date" formControlName="date" [min]="minDate">
+            <div class="alert warning" *ngIf="blockedMessage()">
+              <lucide-icon [img]="iconAlertCircle" size="16"></lucide-icon>
+              {{ blockedMessage() }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Heure</label>
+            <select formControlName="time">
+              <option value="">Choisir...</option>
+              <option *ngFor="let slot of availableSlots" [value]="slot">{{ slot }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Motif de consultation</label>
+          <textarea formControlName="reason" rows="3" placeholder="Ex: Suivi de traitement, nouveaux symptômes..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="requestForm.invalid || loading() || !!blockedMessage()">
+          {{ loading() ? 'Envoi en cours...' : 'Envoyer la demande' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>

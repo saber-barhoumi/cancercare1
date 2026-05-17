@@ -1,0 +1,140 @@
+<div class="dashboard-hub">
+      
+      <!-- 1. WELCOME HERO SECTION -->
+      <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="left">
+            <div class="badge">
+              <lucide-icon [img]="Sparkles" size="16"></lucide-icon>
+              Votre espace santé CancerCare
+            </div>
+            <h1>
+              Bonjour, <br>
+              <span class="text-gradient">{{ user()?.firstName || 'Patient' }}</span> 👋
+            </h1>
+            <p>
+              Heureux de vous revoir. Votre suivi santé est à jour.
+              Gérez vos rendez-vous et analyses en toute simplicité.
+            </p>
+            <div class="hero-buttons">
+              <button class="btn-primary" routerLink="/patient/ai-analysis">
+                <lucide-icon [img]="Zap" size="18"></lucide-icon>
+                Analyse IA
+              </button>
+              <button class="btn-secondary" routerLink="/patient/appointments">
+                <lucide-icon [img]="Calendar" size="18"></lucide-icon>
+                Rendez-vous
+              </button>
+            </div>
+          </div>
+          <div class="right hero-image-container">
+             <img src="https://cdn-icons-png.flaticon.com/512/3774/3774299.png" alt="Docteur" class="doctor-illustration">
+          </div>
+        </div>
+      </section>
+
+      <div class="container main-layout">
+        
+        <!-- 2. QUICK STATS -->
+        <div class="stats-row">
+          <div class="stat-card glass">
+            <div class="s-icon blue"><lucide-icon [img]="Clock" size="24"></lucide-icon></div>
+            <div class="s-info">
+              <span>Prochain RDV</span>
+              <strong>{{ nextAppointment() ? (nextAppointment().startsAt | date:'dd MMM, HH:mm') : 'Aucun' }}</strong>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="s-icon green"><lucide-icon [img]="Pill" size="24"></lucide-icon></div>
+            <div class="s-info">
+              <span>Médicaments</span>
+              <strong>{{ stats()?.activeTreatments || 0 }} actifs</strong>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="s-icon purple"><lucide-icon [img]="FileText" size="24"></lucide-icon></div>
+            <div class="s-info">
+              <span>Documents</span>
+              <strong>{{ stats()?.analyses || 0 }} fichiers</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ORGANIZED RESOURCES SECTION -->
+        <section class="hub-resources">
+          <div class="section-header">
+            <div>
+              <h2>Ressources & Éducation</h2>
+              <p>Des conseils d'experts organisés pour vous accompagner.</p>
+            </div>
+            <button class="btn-resources" routerLink="/patient/resources">
+              Consulter toutes les ressources
+              <lucide-icon [img]="ArrowRight" size="18"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- CATEGORIES TABS (Visual only) -->
+          <div class="category-filters">
+            <span class="active">Tout</span>
+            <span>Vidéos</span>
+            <span>Régime & Sport</span>
+            <span>Guides PDF</span>
+          </div>
+
+          <div class="resources-grid">
+            @for (res of allResources(); track res._id) {
+              <div class="resource-item fade-in">
+                <div class="res-thumb">
+                  <img [src]="res.thumbnail" [alt]="res.title">
+                  @if (res.type === 'video') {
+                    <div class="play-btn"><lucide-icon [img]="Play" size="24"></lucide-icon></div>
+                  }
+                  <span class="tag">{{ res.category }}</span>
+                </div>
+                <div class="res-details">
+                  <h3>{{ res.title }}</h3>
+                  <p>{{ res.description }}</p>
+                  <div class="res-footer">
+                    <span class="type">
+                      <lucide-icon [img]="res.type === 'video' ? Video : FileText" size="14"></lucide-icon>
+                      {{ res.type === 'video' ? 'Vidéo' : 'Article' }}
+                    </span>
+                    <a [href]="res.link" target="_blank" class="btn-action">
+                      {{ res.type === 'video' ? 'Regarder' : 'Lire' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- 4. QUICK ACTIONS & SUPPORT -->
+        <div class="bottom-grid">
+          <div class="card support-card">
+            <div class="support-content">
+              <h3>Besoin de parler à un médecin ?</h3>
+              <p>Posez vos questions directement via notre messagerie sécurisée.</p>
+              <button class="btn-support" routerLink="/patient/messages">
+                <lucide-icon [img]="MessageCircle" size="20"></lucide-icon>
+                Ouvrir la messagerie
+              </button>
+            </div>
+            <div class="support-img">
+              <img src="https://cdn-icons-png.flaticon.com/512/3306/3306613.png" alt="Doctor Support">
+            </div>
+          </div>
+
+          <div class="card tip-card">
+            <div class="card-head">
+              <lucide-icon [img]="Star" size="20" class="star-icon"></lucide-icon>
+              <h4>Conseil du jour</h4>
+            </div>
+            <p>"L'activité physique modérée peut aider à réduire la fatigue pendant le traitement. Essayez une marche de 15 minutes aujourd'hui."</p>
+            <div class="author">- Dr. Sarah Martin</div>
+          </div>
+        </div>
+
+      </div>
+    </div>

@@ -1,0 +1,162 @@
+<div class="patients-container">
+      <header class="page-header-pro">
+        <div class="header-main">
+          <span class="eyebrow">Oncologie Digitale</span>
+          <h1>Gestion de la Patientèle</h1>
+          <p class="muted">Gérez vos suivis patients, ordonnances et documents médicaux.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="exportList()">
+            <lucide-icon [img]="iconDownload" size="18"></lucide-icon> Exporter
+          </button>
+          <button class="btn btn-primary" (click)="showAssignForm.set(!showAssignForm())">
+            <lucide-icon [img]="iconPlus" size="18"></lucide-icon> 
+            {{ showAssignForm() ? 'Annuler' : 'Nouveau Patient' }}
+          </button>
+        </div>
+      </header>
+
+      <!-- ADD PATIENT FORM -->
+      @if (showAssignForm()) {
+        <div class="assign-card glass fade-in">
+          <div class="card-title">
+            <lucide-icon [img]="Plus" size="20"></lucide-icon>
+            <h2>Assigner un nouveau patient</h2>
+          </div>
+          <form [formGroup]="assignForm" (ngSubmit)="assignPatient()">
+            <div class="form-grid-pro">
+              <div class="f-group">
+                <label>Email du patient</label>
+                <input type="email" formControlName="email" placeholder="patient@exemple.com" />
+              </div>
+              <div class="f-group">
+                <label>Statut Initial</label>
+                <select formControlName="status">
+                  <option value="active">Actif</option>
+                  <option value="remission">Rémission</option>
+                  <option value="deceased">Décédé</option>
+                </select>
+              </div>
+              <div class="f-group full">
+                <label>Diagnostic & Type de Cancer</label>
+                <input formControlName="diagnosis" placeholder="ex: Adénocarcinome bronchique, Stade III..." />
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-primary" type="submit" [disabled]="assignForm.invalid || saving()">
+                Valider l'assignation
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- FILTERS -->
+      <div class="filter-panel glass">
+        <div class="search-group">
+          <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+          <input type="text" [value]="query()" (input)="onQueryChange($event)" placeholder="Rechercher un patient..." />
+        </div>
+        <div class="status-filters">
+          @for (tab of statusTabs; track tab.id) {
+            <button class="tab-btn" [class.active]="status() === tab.id" (click)="setStatus(tab.id)">
+              {{ tab.label }}
+              <span class="tab-count">{{ tab.count() }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- PATIENTS LIST -->
+      <div class="patients-list">
+        @for (row of paged(); track row._id) {
+          <div class="patient-card-pro glass fade-in">
+            <div class="card-left">
+              <div class="patient-avatar-large">
+                {{ row.patient?.firstName?.[0] }}{{ row.patient?.lastName?.[0] }}
+              </div>
+              <div class="patient-core">
+                <h3>{{ row.patient?.firstName }} {{ row.patient?.lastName }}</h3>
+                <div class="p-meta">
+                  <span class="p-email"><lucide-icon [img]="iconMail" size="14"></lucide-icon> {{ row.patient?.email }}</span>
+                  <span class="p-status" [class]="row.status">{{ row.status }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-mid">
+              <div class="diag-info">
+                <strong>Diagnostic</strong>
+                <p>{{ row.diagnosis || 'Aucun diagnostic saisi' }}</p>
+              </div>
+            </div>
+
+            <div class="card-right">
+              <div class="action-grid-pro">
+                <a class="p-btn btn-pill" [routerLink]="['/doctor/prescriptions']" [queryParams]="{ patientId: row.patient?._id }">
+                  <lucide-icon [img]="iconPill" size="16"></lucide-icon> Ordonnance
+                </a>
+                <a class="p-btn btn-doc" [routerLink]="['/doctor/patient', row.patient?._id, 'documents']">
+                  <lucide-icon [img]="iconFileText" size="16"></lucide-icon> Documents
+                </a>
+                <a class="p-btn btn-info" [routerLink]="['/doctor/patient', row.patient?._id]">
+                  <lucide-icon [img]="iconUser" size="16"></lucide-icon> Infos
+                </a>
+                <button class="p-btn btn-edit" (click)="openEdit(row)">
+                  <lucide-icon [img]="iconEdit2" size="16"></lucide-icon> Gérer
+                </button>
+              </div>
+              <button class="delete-btn-pro" (click)="unassign(row)">
+                <lucide-icon [img]="iconTrash2" size="18"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state-pro glass">
+            <lucide-icon [img]="iconSearch" size="40"></lucide-icon>
+            <p>Aucun patient trouvé.</p>
+          </div>
+        }
+      </div>
+
+      <!-- PAGINATION -->
+      @if (totalPages() > 1) {
+        <div class="pagination-pro">
+          <button type="button" (click)="prev()" [disabled]="page() === 1"><lucide-icon [img]="iconChevronLeft" size="20"></lucide-icon></button>
+          <span>Page {{ page() }} sur {{ totalPages() }}</span>
+          <button type="button" (click)="next()" [disabled]="page() >= totalPages()"><lucide-icon [img]="iconChevronRight" size="20"></lucide-icon></button>
+        </div>
+      }
+    </div>
+
+    <!-- MODAL EDIT -->
+    @if (editing()) {
+      <div class="modal-backdrop-pro">
+        <div class="modal-content-pro glass fade-in">
+          <header>
+            <h2>Suivi Médical de {{ editing().patient?.firstName }}</h2>
+            <button (click)="closeEdit()"><lucide-icon [img]="iconX" size="24"></lucide-icon></button>
+          </header>
+          <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
+            <div class="form-grid-pro">
+              <div class="f-group">
+                <label>Statut du Patient</label>
+                <select formControlName="status">
+                  <option value="active">Actif</option>
+                  <option value="remission">Rémission</option>
+                  <option value="deceased">Décédé</option>
+                </select>
+              </div>
+              <div class="f-group full">
+                <label>Diagnostic Détaillé</label>
+                <textarea formControlName="diagnosis" rows="5"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer-pro">
+              <button type="button" class="btn btn-secondary" (click)="closeEdit()">Fermer</button>
+              <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid || saving()">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }

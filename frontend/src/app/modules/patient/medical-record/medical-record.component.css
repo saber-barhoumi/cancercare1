@@ -1,0 +1,71 @@
+.medical-record-page { max-width: 1400px; margin: 0 auto; padding: 40px; background: #f9fafb; min-height: 100vh; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; background: white; padding: 32px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .page-header h1 { font-size: 2rem; margin-bottom: 8px; color: #111827; }
+    .page-header p { color: #6b7280; }
+    .btn-download { display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 12px 24px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .loading { text-align: center; padding: 60px; color: #6b7280; font-size: 1.1rem; }
+    .error-message { background: #fee2e2; color: #991b1b; padding: 16px; border-radius: 12px; margin-bottom: 24px; }
+    .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .panel { background: white; padding: 32px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 24px; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: 24px; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; }
+    .panel h3 { font-size: 1.2rem; margin: 24px 0 16px; color: #374151; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .info-item { display: flex; flex-direction: column; gap: 6px; }
+    .info-item.full { grid-column: 1 / -1; }
+    .label { color: #6b7280; font-size: 0.9rem; font-weight: 500; }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; }
+    .status-badge.active { background: #d1fae5; color: #065f46; }
+    .status-badge.remission { background: #dbeafe; color: #1e40af; }
+    .status-badge.stopped { background: #fee2e2; color: #991b1b; }
+    .status-badge.completed { background: #e0e7ff; color: #4338ca; }
+    .allergies-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .allergy-tag { background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; }
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; }
+    .timeline-item { position: relative; margin-bottom: 24px; }
+    .timeline-marker { position: absolute; left: -40px; width: 40px; height: 40px; background: white; border: 3px solid #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #3b82f6; }
+    .timeline-item.diagnosis .timeline-marker { border-color: #ef4444; color: #ef4444; }
+    .timeline-item.treatment .timeline-marker { border-color: #10b981; color: #10b981; }
+    .timeline-content { background: #f9fafb; padding: 16px; border-radius: 12px; }
+    .timeline-date { color: #6b7280; font-size: 0.85rem; font-weight: 500; }
+    .timeline-content h4 { font-size: 1.1rem; margin: 8px 0; color: #111827; }
+    .timeline-content p { color: #6b7280; }
+    .analyses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .analysis-card { background: #f9fafb; padding: 20px; border-radius: 12px; border-left: 4px solid #3b82f6; }
+    .analysis-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .analysis-header h3 { font-size: 1.1rem; color: #111827; margin: 0; }
+    .analysis-date { color: #6b7280; font-size: 0.85rem; }
+    .analysis-result { color: #374151; margin-bottom: 12px; }
+    .analysis-link { display: inline-flex; align-items: center; gap: 6px; color: #3b82f6; text-decoration: none; font-weight: 500; font-size: 0.9rem; }
+    .treatments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .treatment-card { background: #f9fafb; padding: 20px; border-radius: 12px; border: 2px solid #e5e7eb; }
+    .treatment-card.active { border-color: #10b981; background: #f0fdf4; }
+    .treatment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .treatment-header h4 { font-size: 1.1rem; color: #111827; margin: 0; }
+    .treatment-details p { color: #374151; margin-bottom: 8px; font-size: 0.9rem; }
+    .prescriptions-grid { display: grid; gap: 16px; }
+    .prescription-card { display: flex; align-items: center; gap: 16px; background: #f9fafb; padding: 20px; border-radius: 12px; }
+    .prescription-icon { font-size: 2.5rem; }
+    .prescription-info { flex: 1; }
+    .prescription-info h4 { font-size: 1.1rem; color: #111827; margin-bottom: 4px; }
+    .prescription-info p { color: #6b7280; font-size: 0.9rem; margin-bottom: 8px; }
+    .prescription-type { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+    .btn-view { display: inline-flex; align-items: center; gap: 6px; background: #3b82f6; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; }
+    .documents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .document-card { display: flex; align-items: center; gap: 16px; background: #f9fafb; padding: 20px; border-radius: 12px; }
+    .document-icon { font-size: 2.5rem; }
+    .document-info { flex: 1; }
+    .document-info h4 { font-size: 1rem; color: #111827; margin-bottom: 4px; }
+    .document-info p { color: #6b7280; font-size: 0.85rem; margin-bottom: 8px; }
+    .doc-type { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .attachments-list { display: flex; flex-direction: column; gap: 12px; }
+    .attachment-item { display: flex; align-items: center; gap: 16px; background: #f9fafb; padding: 16px; border-radius: 12px; }
+    .attachment-info { flex: 1; }
+    .attachment-info strong { display: block; color: #111827; margin-bottom: 4px; }
+    .attachment-info span { color: #6b7280; font-size: 0.85rem; }
+    .btn-download-small { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none; }
+    .no-data { color: #9ca3af; font-style: italic; padding: 20px; text-align: center; }
+    @media (max-width: 768px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+    }

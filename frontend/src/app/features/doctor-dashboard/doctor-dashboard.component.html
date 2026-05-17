@@ -1,0 +1,153 @@
+<div class="doctor-container">
+      <header class="dashboard-header">
+        <div class="welcome">
+          <span class="eyebrow">Accueil</span>
+          <h1>Espace Docteur</h1>
+          <p class="muted">Bienvenue sur votre centre de contrôle clinique CancerCare.</p>
+        </div>
+        <div class="header-actions-pro">
+          <a class="btn-resources-pro" routerLink="/doctor/resources">
+            <lucide-icon [img]="Activity" size="18"></lucide-icon>
+            Ressources Médicales
+          </a>
+        </div>
+        <div class="date-display glass">
+          <lucide-icon [img]="Calendar" size="18"></lucide-icon>
+          <span>{{ today | date: 'fullDate' }}</span>
+        </div>
+      </header>
+
+      <!-- KPI WIDGETS -->
+      <div class="stats-overview">
+        <div class="stat-card glass fade-in">
+          <div class="icon-wrap blue-mini"><lucide-icon [img]="Users" size="20"></lucide-icon></div>
+          <div class="stat-info-mini">
+            <span class="label-mini">Patients actifs</span>
+            <div class="val-row">
+              <span class="value-mini">{{ stats()?.activePatients || 0 }}</span>
+              <span class="trend-mini up">+2</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card glass fade-in" style="animation-delay: 0.1s">
+          <div class="icon-wrap green-mini"><lucide-icon [img]="Clock" size="20"></lucide-icon></div>
+          <div class="stat-info-mini">
+            <span class="label-mini">RDV aujourd'hui</span>
+            <div class="val-row">
+              <span class="value-mini">{{ stats()?.todayAppointmentsCount || 0 }}</span>
+              <span class="trend-mini">14:30</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card glass fade-in" style="animation-delay: 0.2s">
+          <div class="icon-wrap orange-mini"><lucide-icon [img]="AlertTriangle" size="20"></lucide-icon></div>
+          <div class="stat-info-mini">
+            <span class="label-mini">Alertes</span>
+            <div class="val-row">
+              <span class="value-mini danger">{{ stats()?.urgentAlerts || 0 }}</span>
+              <span class="trend-mini danger">Critique</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card glass fade-in" style="animation-delay: 0.3s">
+          <div class="icon-wrap purple-mini"><lucide-icon [img]="Activity" size="20"></lucide-icon></div>
+          <div class="stat-info-mini">
+            <span class="label-mini">Consultations</span>
+            <div class="val-row">
+              <span class="value-mini">{{ stats()?.monthConsultations || 0 }}</span>
+              <span class="trend-mini">85% goal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-main-grid">
+        <!-- LEFT COLUMN: PLANNING & STATS -->
+        <div class="left-col">
+          <!-- CHART WIDGET -->
+          <section class="panel glass fade-in">
+            <div class="panel-head">
+              <h2><lucide-icon [img]="TrendingUp" size="20"></lucide-icon> Statistiques Consultations</h2>
+              <lucide-icon [img]="MoreHorizontal" size="20" class="muted"></lucide-icon>
+            </div>
+            <div class="chart-container">
+              <div class="simple-bar-chart">
+                <div class="bar-group" *ngFor="let day of weekStats">
+                  <div class="bar" [style.height.%]="day.value">
+                    <div class="tooltip">{{ day.count }} rdv</div>
+                  </div>
+                  <span class="day-label">{{ day.label }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MINI CALENDAR / PLANNING -->
+          <section class="panel glass fade-in" style="animation-delay: 0.1s">
+            <div class="panel-head">
+              <h2><lucide-icon [img]="Calendar" size="20"></lucide-icon> Calendrier Planning</h2>
+              <a class="text-btn" routerLink="/doctor/planning">Voir tout</a>
+            </div>
+            <div class="mini-calendar">
+              <div class="calendar-header">
+                <strong>Mai 2024</strong>
+              </div>
+              <div class="calendar-grid">
+                <div class="day-name" *ngFor="let d of ['L','M','M','J','V','S','D']">{{d}}</div>
+                <div class="day-cell" *ngFor="let day of calendarDays" [class.today]="day.isToday" [class.has-event]="day.events">
+                  {{day.num}}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: PATIENTS & ALERTS -->
+        <div class="right-col">
+          <!-- URGENT PATIENTS / ALERTS -->
+          <section class="panel glass fade-in danger-border">
+            <div class="panel-head">
+              <h2 class="danger-text"><lucide-icon [img]="AlertTriangle" size="20"></lucide-icon> Patients Urgents</h2>
+              <span class="badge danger">{{ stats()?.urgentAlerts || 0 }}</span>
+            </div>
+            <div class="list-container scrollable">
+              <div class="list-item alert glass" *ngFor="let alert of alerts()">
+                <div class="alert-status-dot"></div>
+                <div class="item-info">
+                  <strong>{{ alert.patient?.firstName }} {{ alert.patient?.lastName }}</strong>
+                  <p class="small danger-text">{{ alert.originalName }} - {{ alert.riskLevel || 'Urgent' }}</p>
+                </div>
+                <a class="icon-btn" [routerLink]="['/doctor/alerts']"><lucide-icon [img]="ChevronRight" size="18"></lucide-icon></a>
+              </div>
+              <div class="empty-state" *ngIf="alerts().length === 0">
+                <lucide-icon [img]="CheckCircle2" size="40" style="color: #10b981; opacity: 0.4;"></lucide-icon>
+                <p>Aucun patient en urgence.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TODAY APPOINTMENTS -->
+          <section class="panel glass fade-in" style="animation-delay: 0.2s">
+            <div class="panel-head">
+              <h2><lucide-icon [img]="Clock" size="20"></lucide-icon> Rendez-vous du jour</h2>
+              <span class="badge">{{ appointments().length }}</span>
+            </div>
+            <div class="list-container scrollable">
+              <div class="list-item glass" *ngFor="let appt of appointments()">
+                <div class="time-tag">{{ appt.startsAt | date: 'HH:mm' }}</div>
+                <div class="item-info">
+                  <strong>{{ appt.patient?.firstName }} {{ appt.patient?.lastName }}</strong>
+                  <p class="muted small">{{ appt.type || 'Consultation' }}</p>
+                </div>
+                <a class="icon-btn" [routerLink]="['/doctor/medical-record']" [queryParams]="{ patientId: appt.patient?._id }">
+                  <lucide-icon [img]="ChevronRight" size="18"></lucide-icon>
+                </a>
+              </div>
+              <div class="empty-state" *ngIf="appointments().length === 0">
+                <p>Aucun rendez-vous pour aujourd'hui.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>

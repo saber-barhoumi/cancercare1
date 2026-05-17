@@ -1,0 +1,106 @@
+<div class="admin-resources-container">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">CMS</span>
+          <h1>Bibliothèque de Ressources</h1>
+          <p class="muted">Gérez les articles et vidéos éducatives pour les patients.</p>
+        </div>
+        <button class="btn-primary" (click)="openResModal()">
+          <lucide-icon [img]="iconPlus" size="18"></lucide-icon> Nouvelle Ressource
+        </button>
+      </header>
+
+      <div class="list-section glass">
+        <div class="list-header">
+          <div class="search-wrap">
+            <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+            <input type="text" placeholder="Rechercher par titre ou catégorie..." (input)="onSearch($event)" />
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Vues</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (res of filteredResources(); track res._id) {
+                <tr class="fade-in">
+                  <td>
+                    <div class="type-icon" [class]="res.type">
+                      <lucide-icon [img]="res.type === 'video' ? iconVideo : iconFileText" size="14"></lucide-icon>
+                    </div>
+                  </td>
+                  <td><strong>{{ res.title }}</strong></td>
+                  <td><span class="category-tag">{{ res.category }}</span></td>
+                  <td><span class="views">{{ res.views || 0 }}</span></td>
+                  <td>
+                    <div class="actions">
+                      <button class="icon-btn" (click)="openResModal(res)">
+                        <lucide-icon [img]="iconEdit2" size="14"></lucide-icon>
+                      </button>
+                      <button class="icon-btn delete" (click)="deleteResource(res._id)">
+                        <lucide-icon [img]="iconTrash2" size="14"></lucide-icon>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOURCE MODAL -->
+    @if (showModal()) {
+      <div class="modal-backdrop">
+        <div class="modal glass fade-in">
+          <header>
+            <h2>{{ isEdit() ? 'Modifier' : 'Ajouter' }} une ressource</h2>
+            <button class="close-btn" (click)="showModal.set(false)"><lucide-icon [img]="iconX" size="20"></lucide-icon></button>
+          </header>
+
+          <form [formGroup]="resForm" (ngSubmit)="saveResource()">
+            <div class="form-grid">
+              <label class="full">Titre
+                <input type="text" formControlName="title" placeholder="Ex: Comprendre la chimiothérapie" />
+              </label>
+              <label>Catégorie
+                <select formControlName="category">
+                  <option value="Traitement">Traitement</option>
+                  <option value="Nutrition">Nutrition</option>
+                  <option value="Psychologie">Psychologie</option>
+                  <option value="Lifestyle">Lifestyle</option>
+                </select>
+              </label>
+              <label>Type
+                <select formControlName="type">
+                  <option value="article">Article</option>
+                  <option value="video">Vidéo</option>
+                </select>
+              </label>
+              <label class="full">Lien (URL)
+                <input type="text" formControlName="link" placeholder="https://..." />
+              </label>
+              <label class="full">Description
+                <textarea formControlName="description" placeholder="Bref résumé de la ressource..."></textarea>
+              </label>
+            </div>
+
+            <footer class="modal-footer">
+              <button type="button" class="btn-ghost" (click)="showModal.set(false)">Annuler</button>
+              <button type="submit" class="btn-primary" [disabled]="resForm.invalid || loading()">
+                {{ isEdit() ? 'Mettre à jour' : 'Publier' }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    }

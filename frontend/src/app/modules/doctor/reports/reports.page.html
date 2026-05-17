@@ -1,0 +1,81 @@
+<div class="reports-container">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Analyses & Données</span>
+          <h1>Rapports & Exports</h1>
+          <p class="muted">Générez et téléchargez des rapports détaillés sur votre activité et vos patients.</p>
+        </div>
+      </header>
+
+      <div class="reports-grid">
+        <!-- EXPORT PATIENTS -->
+        <section class="report-card glass fade-in">
+          <div class="card-icon blue"><lucide-icon [img]="Users" size="32"></lucide-icon></div>
+          <div class="card-content">
+            <h3>Liste des Patients</h3>
+            <p>Exportez la liste complète de vos patients avec leurs coordonnées et statuts.</p>
+            <div class="export-actions">
+              <button class="btn-outline" (click)="exportExcel()">
+                <lucide-icon [img]="FileSpreadsheet" size="18"></lucide-icon> Excel (.xlsx)
+              </button>
+              <button class="btn-outline" (click)="exportPDF()">
+                <lucide-icon [img]="FileText" size="18"></lucide-icon> PDF (.pdf)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVITY REPORT -->
+        <section class="report-card glass fade-in" style="animation-delay: 0.1s">
+          <div class="card-icon purple"><lucide-icon [img]="BarChart3" size="32"></lucide-icon></div>
+          <div class="card-content">
+            <h3>Rapport d'Activité</h3>
+            <p>Rapport mensuel des consultations, nouveaux patients et alertes traitées.</p>
+            <button class="btn-primary" (click)="generateActivityReport()">
+              <lucide-icon [img]="Download" size="18"></lucide-icon> Générer le rapport
+            </button>
+          </div>
+        </section>
+
+        <!-- PATIENT DOSSIER -->
+        <section class="report-card glass fade-in" style="animation-delay: 0.2s">
+          <div class="card-icon green"><lucide-icon [img]="Activity" size="32"></lucide-icon></div>
+          <div class="card-content">
+            <h3>Dossier Patient Complet</h3>
+            <p>Générez un dossier médical complet consolidé pour un patient spécifique.</p>
+            <div class="patient-selector">
+              <select (change)="selectedPatientId = $any($event.target).value">
+                <option value="">Sélectionnez un patient...</option>
+                <option *ngFor="let p of patients()" [value]="p.patient?._id">
+                  {{ p.patient?.firstName }} {{ p.patient?.lastName }}
+                </option>
+              </select>
+              <button class="btn-icon" (click)="exportPatientDossier()" [disabled]="!selectedPatientId">
+                <lucide-icon [img]="Printer" size="20"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RECENT ACTIVITY STATS -->
+      <section class="stats-panel glass fade-in" style="animation-delay: 0.3s">
+        <div class="panel-header">
+          <h2><lucide-icon [img]="Calendar" size="20"></lucide-icon> Aperçu Mensuel</h2>
+        </div>
+        <div class="mini-stats">
+          <div class="m-stat">
+            <span class="label">Consultations</span>
+            <strong>{{ stats()?.monthConsultations || 0 }}</strong>
+          </div>
+          <div class="m-stat">
+            <span class="label">Nouveaux Patients</span>
+            <strong>{{ stats()?.newPatients || 0 }}</strong>
+          </div>
+          <div class="m-stat">
+            <span class="label">Alertes Résolues</span>
+            <strong>{{ stats()?.resolvedAlerts || 0 }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>

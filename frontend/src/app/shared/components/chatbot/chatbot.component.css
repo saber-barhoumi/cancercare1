@@ -1,0 +1,58 @@
+.chat{
+      width:340px;
+      margin:80px auto;
+      font-family:'Segoe UI', sans-serif;
+    }
+
+    /* BOX */
+    .box{
+      height:300px;
+      overflow:auto;
+      padding:10px;
+      border-radius:14px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    /* MSG */
+    .msg{
+      padding:8px 10px;
+      border-radius:10px;
+      background:#e2e8f0;
+      font-size:13px;
+      max-width:80%;
+    }
+
+    .msg.me{
+      margin-left:auto;
+      background:#0ea5e9;
+      color:white;
+    }
+
+    /* INPUT */
+    .input{
+      display:flex;
+      gap:6px;
+      margin-top:8px;
+    }
+
+    input{
+      flex:1;
+      padding:9px;
+      border-radius:10px;
+      border:1px solid #cbd5e1;
+      outline:none;
+      font-size:13px;
+    }
+
+    button{
+      width:38px;
+      border:none;
+      border-radius:10px;
+      background:#0ea5e9;
+      color:white;
+      cursor:pointer;
+    }

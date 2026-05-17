@@ -1,0 +1,92 @@
+<div class="audit-page fade-in">
+  <header class="page-header">
+    <div>
+      <h1>Logs d'Audit Système</h1>
+      <p class="muted">Surveillez l'activité des utilisateurs et les événements de sécurité.</p>
+    </div>
+    <button class="btn btn-secondary" (click)="exportLogs()">
+      <lucide-icon [img]="iconDownload" size="18"></lucide-icon> Exporter Excel
+    </button>
+  </header>
+
+  <!-- CONTROLS -->
+  <div class="control-row glass">
+    <div class="search-box">
+      <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+      <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearch($event)" placeholder="Filtrer par action ou email...">
+    </div>
+    <div class="filter-group">
+      <div class="filter-item">
+        <label>Type d'événement</label>
+        <select [ngModel]="typeFilter()" (ngModelChange)="onTypeFilter($event)">
+          <option value="all">Tous les types</option>
+          <option value="auth">Authentification</option>
+          <option value="data">Données</option>
+          <option value="security">Sécurité</option>
+          <option value="system">Système</option>
+        </select>
+      </div>
+      <button class="btn-icon" (click)="loadLogs()" title="Recharger">
+        <lucide-icon [img]="iconFilter" size="18"></lucide-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- LOGS TABLE -->
+  <div class="table-container glass">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>Événement</th>
+          <th>Utilisateur</th>
+          <th>IP Source</th>
+          <th>Horodatage</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr *ngFor="let i of [1,2,3,4,5]">
+            <td colspan="5"><div class="skeleton-row"></div></td>
+          </tr>
+        } @else {
+          @for (log of filteredLogs(); track log._id) {
+            <tr>
+              <td>
+                <div class="event-cell">
+                  <div class="type-icon" [class]="log.type">
+                    <lucide-icon [img]="log.type === 'auth' ? iconKey : (log.type === 'security' ? iconAlert : iconFile)" size="16"></lucide-icon>
+                  </div>
+                  <span class="action-name">{{ log.action }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="user-meta">
+                  <lucide-icon [img]="iconUser" size="14" class="muted"></lucide-icon>
+                  <span>{{ log.actorEmail }}</span>
+                </div>
+              </td>
+              <td><span class="ip-addr">{{ log.ip }}</span></td>
+              <td>
+                <div class="time-meta">
+                  <lucide-icon [img]="iconClock" size="14"></lucide-icon>
+                  <span>{{ log.createdAt | date:'short' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-pill" [class]="log.status">
+                  <lucide-icon [img]="log.status === 'success' ? iconCheck : iconInfo" size="12"></lucide-icon>
+                  {{ log.status }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-msg">Aucun log trouvé</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

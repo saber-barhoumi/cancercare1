@@ -1,0 +1,171 @@
+<div class="meds-container-pro">
+
+      <!-- HEADER -->
+      <header class="meds-header fade-in">
+        <div class="h-text">
+          <span class="eyebrow">Ma Santé</span>
+          <h1>Mes Médicaments</h1>
+          <p class="muted">
+            Suivez vos prises et assurez-vous de la continuité de votre traitement.
+          </p>
+        </div>
+
+        <button class="btn btn-primary" (click)="downloadMeds()">
+          <lucide-icon [img]="iconDownload" size="18"></lucide-icon>
+          Ordonnance PDF
+        </button>
+      </header>
+
+      <div class="meds-grid-pro">
+
+        <!-- MAIN -->
+        <div class="main-column">
+
+          <!-- TODAY -->
+          <section class="section-pro glass fade-in">
+            <div class="s-header">
+              <div class="s-title">
+                <lucide-icon [img]="iconClock" size="20"></lucide-icon>
+                <h2>Planning du Jour</h2>
+              </div>
+              <span class="s-badge">{{ remainingCount() }} restants</span>
+            </div>
+
+            <div class="med-cards-stack">
+
+              @for (med of treatments(); track med._id) {
+                <div class="med-card-premium" [class.is-taken]="isTakenToday(med)">
+
+                  <div class="med-status-icon" (click)="toggleAdherence(med)">
+                    <lucide-icon
+                      [img]="isTakenToday(med) ? iconCheckCircle2 : iconPill"
+                      size="24">
+                    </lucide-icon>
+                  </div>
+
+                  <div class="med-details">
+                    <div class="med-name-row">
+                      <strong>{{ med.name }}</strong>
+                      <span class="med-badge">{{ med.dosage }}</span>
+                    </div>
+
+                    <div class="med-meta-pro">
+                      <span>
+                        <lucide-icon [img]="iconClock" size="14"></lucide-icon>
+                        {{ med.frequency }}
+                      </span>
+                      <span class="med-sep">|</span>
+                      <span>{{ med.instructions || "Pas d'instructions spécifiques" }}</span>
+                    </div>
+                  </div>
+                  <div class="med-action-pro">
+                    <button class="a-btn" (click)="selectedMed.set(med)" title="Détails">
+                      <lucide-icon [img]="iconEye" size="14"></lucide-icon>
+                    </button>
+                    <button class="a-btn" (click)="downloadIndividual(med)" title="Télécharger">
+                      <lucide-icon [img]="iconDownload" size="14"></lucide-icon>
+                    </button>
+                    <button class="a-btn danger" (click)="deleteMed(med._id!)" title="Supprimer">
+                      <lucide-icon [img]="iconTrash" size="14"></lucide-icon>
+                    </button>
+                    
+                    @if (!isTakenToday(med)) {
+                      <button class="confirm-btn" (click)="toggleAdherence(med)">
+                        Confirmer
+                      </button>
+                    } @else {
+                      <div class="taken-info">
+                        <lucide-icon [img]="iconCheckCircle2" size="14"></lucide-icon>
+                        Pris
+                      </div>
+                    }
+                  </div>
+
+                </div>
+              } @empty {
+                <div class="empty-state-meds">
+                  <lucide-icon [img]="iconPill" size="40"></lucide-icon>
+                  <p>Aucun traitement enregistré pour le moment.</p>
+                </div>
+              }
+
+            </div>
+          </section>
+
+          <!-- STATS -->
+          <section class="section-pro glass fade-in stats-box">
+            <div class="s-header">
+              <div class="s-title">
+                <lucide-icon [img]="iconHistory" size="20"></lucide-icon>
+                <h2>Historique d'observance</h2>
+              </div>
+            </div>
+
+            <div class="observance-summary">
+              <div class="obs-stat">
+                <span class="obs-label">Taux Global</span>
+                <strong class="obs-value">{{ adherenceRate() }}%</strong>
+              </div>
+
+              <div class="obs-stat">
+                <span class="obs-label">Aujourd'hui</span>
+                <strong class="obs-value">
+                  {{ takenTodayCount() }} / {{ treatments().length }}
+                </strong>
+              </div>
+
+              <div class="obs-progress">
+                <div class="progress-track">
+                  <div class="progress-fill"
+                       [style.width.%]="adherenceRate()">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    @if (selectedMed()) {
+      <div class="modal-backdrop" (click)="selectedMed.set(null)">
+        <div class="modal-card glass" (click)="$event.stopPropagation()">
+          <header class="modal-header">
+            <h3>Détails du traitement</h3>
+            <button class="close-btn" (click)="selectedMed.set(null)">
+              <lucide-icon [img]="iconX" size="20"></lucide-icon>
+            </button>
+          </header>
+          <div class="modal-body">
+            <div class="detail-item">
+              <label>Médicament</label>
+              <strong>{{ selectedMed()?.name }}</strong>
+            </div>
+            <div class="detail-item">
+              <label>Dosage</label>
+              <p>{{ selectedMed()?.dosage }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Fréquence</label>
+              <p>{{ selectedMed()?.frequency }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Instructions</label>
+              <p>{{ selectedMed()?.instructions || "Aucune instruction particulière" }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Date de début</label>
+              <p>{{ selectedMed()?.startsAt | date:'longDate' }}</p>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button class="btn btn-primary" (click)="downloadIndividual(selectedMed())">
+              <lucide-icon [img]="iconDownload" size="18"></lucide-icon> Télécharger l'ordonnance
+            </button>
+          </footer>
+        </div>
+      </div>
+    }

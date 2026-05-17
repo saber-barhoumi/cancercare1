@@ -1,0 +1,93 @@
+<section class="presc-container fade-in">
+      <div class="presc-card">
+        <header class="card-header">
+          <div class="icon-circle">
+            <lucide-icon [img]="Pill" size="24"></lucide-icon>
+          </div>
+          <div>
+            <h1>Nouvelle Ordonnance</h1>
+            <p class="muted">Ajouter un traitement pour le patient ID: <strong>{{ patientId() }}</strong></p>
+          </div>
+        </header>
+
+        <div class="mode-toggle">
+          <button [class.active]="mode() === 'manual'" (click)="mode.set('manual')">
+            <lucide-icon [img]="Plus" size="16"></lucide-icon> Saisie Manuelle
+          </button>
+          <button [class.active]="mode() === 'upload'" (click)="mode.set('upload')">
+            <lucide-icon [img]="UploadCloud" size="16"></lucide-icon> Télécharger un fichier
+          </button>
+        </div>
+
+        @if (mode() === 'manual') {
+          <form [formGroup]="form" (ngSubmit)="saveManual()" class="manual-form slide-up">
+            <div class="form-grid">
+              <div class="input-field full">
+                <label>Nom du médicament</label>
+                <input formControlName="name" placeholder="ex: Paracétamol" />
+              </div>
+              <div class="input-field">
+                <label>Dosage</label>
+                <input formControlName="dosage" placeholder="ex: 1000mg" />
+              </div>
+              <div class="input-field">
+                <label>Fréquence</label>
+                <input formControlName="frequency" placeholder="ex: 3x / jour" />
+              </div>
+              <div class="input-field">
+                <label>Date de début</label>
+                <input type="date" formControlName="startsAt" />
+              </div>
+              <div class="input-field">
+                <label>Durée (ex: 15 jours)</label>
+                <input formControlName="duration" placeholder="ex: 1 mois" />
+              </div>
+              <div class="input-field full">
+                <label>Rappels (heures séparées par virgule)</label>
+                <input formControlName="reminderHoursCsv" placeholder="08:00, 14:00, 20:00" />
+              </div>
+              <div class="input-field full">
+                <label>Instructions particulières</label>
+                <textarea formControlName="instructions" placeholder="ex: À prendre après le repas" rows="2"></textarea>
+              </div>
+            </div>
+
+            <footer class="form-footer">
+              <button class="submit-btn" type="submit" [disabled]="form.invalid || saving()">
+                @if (saving()) { <lucide-icon [img]="Loader" class="spin" size="18"></lucide-icon> }
+                @else { <lucide-icon [img]="CheckCircle" size="18"></lucide-icon> }
+                Enregistrer le traitement
+              </button>
+            </footer>
+          </form>
+        } @else {
+          <div class="upload-section slide-up">
+            <label class="drop-zone" [class.has-file]="file" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+              <input type="file" (change)="selectFile($event)" style="display:none" accept=".pdf,.jpg,.jpeg,.png" />
+              
+              @if (!file) {
+                <lucide-icon [img]="UploadCloud" size="40"></lucide-icon>
+                <span>Cliquez ou glissez l'ordonnance ici</span>
+                <small>PDF, JPG ou PNG acceptés</small>
+              } @else {
+                <div class="file-info">
+                  <lucide-icon [img]="FileText" size="32"></lucide-icon>
+                  <strong>{{ file.name }}</strong>
+                  <button class="remove-file" (click)="file = null; $event.stopPropagation()">
+                    <lucide-icon [img]="X" size="14"></lucide-icon>
+                  </button>
+                </div>
+              }
+            </label>
+
+            <footer class="form-footer">
+              <button class="submit-btn" (click)="uploadFile()" [disabled]="!file || saving()">
+                @if (saving()) { <lucide-icon [img]="Loader" class="spin" size="18"></lucide-icon> }
+                @else { <lucide-icon [img]="CheckCircle" size="18"></lucide-icon> }
+                Envoyer le document
+              </button>
+            </footer>
+          </div>
+        }
+      </div>
+    </section>

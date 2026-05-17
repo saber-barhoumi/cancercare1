@@ -1,0 +1,141 @@
+/* PAGE CENTER */
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg,#eef2ff,#f8fafc);
+      padding: 30px;
+      font-family: system-ui;
+    }
+
+    /* MAIN CARD */
+    .card {
+      width: 100%;
+      max-width: 700px;
+      background: white;
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HEADER */
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #0f172a;
+    }
+
+    .header p {
+      margin-top: 6px;
+      color: #64748b;
+    }
+
+    /* SECTIONS */
+    .section {
+      margin-top: 25px;
+    }
+
+    .title {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #0f172a;
+    }
+
+    /* FORM */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input, select {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+
+    /* BUTTONS */
+    .btn {
+      margin-top: 5px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      align-items: center;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      background: #1d4ed8;
+    }
+
+    .secondary {
+      background: #0f172a;
+    }
+
+    /* DANGER */
+    .danger {
+      margin-top: 30px;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid #fee2e2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .danger h3 {
+      margin: 0;
+      color: #ef4444;
+    }
+
+    .danger p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .danger-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .danger-btn:hover {
+      background: #dc2626;
+      transform: scale(1.05);
+    }

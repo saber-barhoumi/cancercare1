@@ -1,0 +1,55 @@
+<!-- HEADER -->
+    <header class="header">
+      <div class="left">
+        <div class="logo">
+          <div class="logo-icon">+</div>
+          <span>CancerCare</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <a class="cc-nav-btn" routerLink="/patient/dashboard" routerLinkActive="active">
+          Accueil
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/medical-records" routerLinkActive="active">
+          Dossier
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/appointments" routerLinkActive="active">
+          Rendez-vous
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/medications" routerLinkActive="active">
+          Médicaments
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/notifications" routerLinkActive="active">
+          🔔 Notifications
+          @if (notif.unreadCount() > 0) {
+            <span class="badge">{{ notif.unreadCount() }}</span>
+          }
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/messages" routerLinkActive="active">
+          💬 Messages
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/profile" routerLinkActive="active">
+          👤 Profil
+        </a>
+        <a class="cc-nav-btn" routerLink="/patient/ai-analysis" routerLinkActive="active">
+          🧠 Analyse IA
+        </a>
+        <button class="cc-nav-btn danger" (click)="logout()">
+          🚪 Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <!-- PREMIUM CHATBOT -->
+    <cc-chatbot-floating></cc-chatbot-floating>
+
+    <!-- PAGE CONTENT -->
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      © 2026 CancerCare
+    </footer>

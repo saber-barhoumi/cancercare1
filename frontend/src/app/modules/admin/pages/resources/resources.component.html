@@ -1,0 +1,111 @@
+<div class="resources-page fade-in">
+  <header class="page-header">
+    <div>
+      <h1>Bibliothèque de Ressources</h1>
+      <p class="muted">Gérez les guides, articles et vidéos éducatifs pour les patients.</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      <lucide-icon [img]="iconPlus" size="18"></lucide-icon> Publier une ressource
+    </button>
+  </header>
+
+  <!-- CONTROLS -->
+  <div class="control-row glass">
+    <div class="search-box">
+      <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+      <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearch($event)" placeholder="Rechercher une ressource...">
+    </div>
+    <div class="filter-tabs">
+      <button [class.active]="typeFilter() === 'all'" (click)="onTypeFilter('all')">Tous</button>
+      <button [class.active]="typeFilter() === 'article'" (click)="onTypeFilter('article')">Articles</button>
+      <button [class.active]="typeFilter() === 'video'" (click)="onTypeFilter('video')">Vidéos</button>
+    </div>
+  </div>
+
+  <!-- RESOURCES GRID -->
+  <div class="resources-grid" *ngIf="!loading(); else loadingState">
+    @for (res of filteredResources(); track res._id) {
+      <article class="resource-card glass">
+        <div class="card-media" [class]="res.type">
+          <lucide-icon [img]="res.type === 'video' ? iconVideo : iconBook" size="32"></lucide-icon>
+          <div class="type-badge">{{ res.type }}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="category">{{ res.category }}</span>
+            <span class="date">{{ res.createdAt | date:'shortDate' }}</span>
+          </div>
+          <h3>{{ res.title }}</h3>
+          <p class="description">{{ res.summary }}</p>
+        </div>
+        <footer class="card-footer">
+          <div class="stats-mini">
+            <lucide-icon [img]="iconEye" size="14"></lucide-icon>
+            <span>{{ res.category }}</span>
+          </div>
+          <div class="action-btns">
+            <button class="icon-btn delete" (click)="deleteResource(res._id)" title="Supprimer">
+              <lucide-icon [img]="iconTrash" size="18"></lucide-icon>
+            </button>
+          </div>
+        </footer>
+      </article>
+    } @empty {
+      <div class="empty-state glass">
+        <lucide-icon [img]="iconFile" size="48"></lucide-icon>
+        <p>Aucune ressource trouvée.</p>
+        <button class="btn btn-secondary" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+    }
+  </div>
+
+  <ng-template #loadingState>
+    <div class="loading-grid">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+    </div>
+  </ng-template>
+
+  <!-- CREATE RESOURCE MODAL -->
+  <div class="modal-overlay" *ngIf="showCreateModal()" (click)="closeCreateModal()">
+    <div class="modal-card glass" (click)="$event.stopPropagation()">
+      <h2>Publier une ressource</h2>
+      <p class="muted">Partagez du contenu éducatif avec les patients.</p>
+
+      <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" [value]="newResource().title" (input)="updateNewResource('title', $any($event.target).value)" placeholder="Titre de la ressource">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select [value]="newResource().category" (change)="updateNewResource('category', $any($event.target).value)">
+            <option value="prevention">Prévention</option>
+            <option value="treatment">Traitement</option>
+            <option value="nutrition">Nutrition</option>
+            <option value="psychology">Psychologie</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select [value]="newResource().type" (change)="updateNewResource('type', $any($event.target).value)">
+            <option value="article">Article</option>
+            <option value="video">Vidéo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Résumé</label>
+        <input type="text" [value]="newResource().summary" (input)="updateNewResource('summary', $any($event.target).value)" placeholder="Court résumé">
+      </div>
+      <div class="form-group">
+        <label>Contenu</label>
+        <textarea rows="4" [value]="newResource().content" (input)="updateNewResource('content', $any($event.target).value)" placeholder="Contenu de la ressource..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeCreateModal()">Annuler</button>
+        <button class="btn btn-primary" (click)="publishResource()">Publier</button>
+      </div>
+    </div>
+  </div>
+</div>

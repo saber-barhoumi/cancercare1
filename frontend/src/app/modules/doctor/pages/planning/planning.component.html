@@ -1,0 +1,85 @@
+<div class="planning-container fade-in">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Agenda Médical</span>
+      <h1>Planning & Consultations</h1>
+      <p class="muted">Gérez vos disponibilités et suivez vos rendez-vous à venir.</p>
+    </div>
+    <div class="h-actions">
+       <div class="calendar-nav glass">
+         <button (click)="prevMonth()"><lucide-icon [img]="ChevronLeft" size="18"></lucide-icon></button>
+         <span class="current-month">{{ viewDate | date:'MMMM yyyy' }}</span>
+         <button (click)="nextMonth()"><lucide-icon [img]="ChevronRight" size="18"></lucide-icon></button>
+       </div>
+       <button class="btn-primary"><lucide-icon [img]="Plus" size="18"></lucide-icon> Bloquer un créneau</button>
+    </div>
+  </header>
+
+  <div class="planning-layout">
+    <!-- CALENDAR GRID -->
+    <main class="calendar-main glass">
+      <div class="calendar-head">
+        <div class="day-name" *ngFor="let d of weekDays">{{ d }}</div>
+      </div>
+      <div class="calendar-grid">
+        @for (day of calendarDays(); track day.date) {
+          <div 
+            class="day-cell" 
+            [class.today]="isToday(day.date)"
+            [class.other-month]="!day.isCurrentMonth"
+            [class.active]="selectedDate() === day.dateString"
+            (click)="selectedDate.set(day.dateString)"
+          >
+            <span class="day-num">{{ day.date | date:'d' }}</span>
+            <div class="day-indicators">
+               @for (apt of getAptsForDay(day.dateString) | slice:0:3; track apt._id) {
+                 <div class="apt-dot" [class]="apt.type"></div>
+               }
+               @if (getAptsForDay(day.dateString).length > 3) {
+                 <span class="plus-more">+{{ getAptsForDay(day.dateString).length - 3 }}</span>
+               }
+            </div>
+          </div>
+        }
+      </div>
+    </main>
+
+    <!-- DAY DETAILS -->
+    <aside class="day-details glass">
+      <header class="details-head">
+         <h3>{{ selectedDate() | date:'fullDate' }}</h3>
+         <span class="apt-count">{{ selectedDayAppointments().length }} RDV</span>
+      </header>
+
+      <div class="details-list custom-scrollbar">
+        @for (apt of selectedDayAppointments(); track apt._id) {
+          <article class="apt-mini-card" [class.urgent]="apt.type === 'emergency'">
+            <div class="time-col">
+              <strong>{{ apt.startsAt | date:'HH:mm' }}</strong>
+              <span>30 min</span>
+            </div>
+            <div class="info-col">
+              <h4>{{ apt.patient?.firstName }} {{ apt.patient?.lastName }}</h4>
+              <div class="meta">
+                <lucide-icon [img]="apt.location === 'teleconsultation' ? Video : MapPin" size="12"></lucide-icon>
+                <span>{{ apt.location || 'Cabinet' }}</span>
+              </div>
+            </div>
+            <button class="btn-more"><lucide-icon [img]="MoreHorizontal" size="16"></lucide-icon></button>
+          </article>
+        } @empty {
+          <div class="empty-day">
+             <lucide-icon [img]="Calendar" size="32"></lucide-icon>
+             <p>Aucun rendez-vous planifié pour cette journée.</p>
+          </div>
+        }
+      </div>
+
+      <div class="legend">
+         <div class="l-item"><span class="dot consultation"></span> Consultation</div>
+         <div class="l-item"><span class="dot emergency"></span> Urgence</div>
+         <div class="l-item"><span class="dot follow_up"></span> Suivi</div>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,156 @@
+<div class="record-container-pro">
+      <header class="record-header fade-in">
+        <div class="h-text">
+          <span class="eyebrow">Dossier Médical Numérique</span>
+          <h1>Mon Dossier</h1>
+          <p class="muted">Accédez en toute sécurité à vos documents médicaux, analyses et ordonnances.</p>
+        </div>
+        <div class="header-tools">
+          <div class="search-glass">
+            <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+            <input type="text" placeholder="Rechercher un document..." (input)="onSearch($event)">
+          </div>
+        </div>
+      </header>
+
+      <div class="record-grid-pro">
+        <main class="docs-main">
+          <!-- DOCUMENT LIST -->
+          <div class="doc-list-card glass fade-in">
+            <div class="card-head">
+              <div class="title-group">
+                <lucide-icon [img]="iconFolder" size="20"></lucide-icon>
+                <h2>Documents Récents</h2>
+              </div>
+              <span class="doc-count">{{ filteredDocs().length }} document(s)</span>
+            </div>
+
+            <div class="docs-table-wrap">
+              <table class="pro-table">
+                <thead>
+                  <tr>
+                    <th>Nom du document</th>
+                    <th>Type</th>
+                    <th>Date d'ajout</th>
+                    <th>Source</th>
+                    <th class="txt-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (doc of pagedDocs(); track doc._id) {
+                    <tr class="doc-row">
+                      <td>
+                        <div class="doc-name-cell">
+                          <div class="doc-icon-box">
+                            <lucide-icon [img]="iconFileText" size="18"></lucide-icon>
+                          </div>
+                          <div class="doc-info-txt">
+                            <strong>{{ doc.originalName || doc.title || doc.name }}</strong>
+                            <span class="size-txt" *ngIf="doc.size">{{ (doc.size / 1024) | number:'1.0-1' }} KB</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="type-tag">{{ doc.typeLabel || doc.documentType || 'Analyse' }}</span></td>
+                      <td><span class="date-text">{{ (doc.createdAt || doc.date) | date:'dd MMM yyyy' }}</span></td>
+                      <td>
+                        <span class="source-text">
+                          {{ doc.uploadedBy ? (doc.uploadedBy === doc.patient ? 'Patient' : 'Équipe Médicale') : 'Équipe Médicale' }}
+                        </span>
+                      </td>
+                      <td class="txt-right">
+                        <div class="row-actions">
+                          <button class="a-btn" (click)="viewDoc(doc)" title="Voir">
+                            <lucide-icon [img]="iconEye" size="16"></lucide-icon>
+                          </button>
+                          <button class="a-btn primary" (click)="downloadDoc(doc)" title="Télécharger">
+                            <lucide-icon [img]="iconDownload" size="16"></lucide-icon>
+                          </button>
+                          <button class="a-btn danger" (click)="deleteDoc(doc._id!)" title="Supprimer">
+                            <lucide-icon [img]="iconTrash" size="16"></lucide-icon>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5">
+                        <div class="empty-state-pro">
+                          <lucide-icon [img]="iconFolder" size="48"></lucide-icon>
+                          <p>Aucun document trouvé dans votre dossier.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (totalPages() > 1) {
+              <div class="pagination-pro">
+                <button type="button" (click)="prevPage()" [disabled]="page() === 1" aria-label="Page précédente">
+                  <lucide-icon [img]="iconChevronLeft" size="20"></lucide-icon>
+                </button>
+                <span>Page {{ page() }} sur {{ totalPages() }}</span>
+                <button type="button" (click)="nextPage()" [disabled]="page() >= totalPages()" aria-label="Page suivante">
+                  <lucide-icon [img]="iconChevronRight" size="20"></lucide-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </main>
+
+      </div>
+    </div>
+
+    <!-- PREVIEW MODAL -->
+    @if (previewDoc()) {
+      <div class="modal-backdrop fade-in" (click)="closePreview()">
+        <div class="preview-modal glass" (click)="$event.stopPropagation()">
+          <header class="modal-header">
+            <h3>{{ previewDoc().originalName }}</h3>
+            <button class="close-btn" (click)="closePreview()">
+              <lucide-icon [img]="iconChevronRight" size="24" style="transform: rotate(90deg)"></lucide-icon>
+            </button>
+          </header>
+          <div class="preview-content">
+            @if (previewDoc().isAnalysis) {
+              <div class="analysis-details glass fade-in">
+                <div class="detail-grid">
+                  <div class="detail-card" *ngIf="previewDoc().bloodPressure">
+                    <span class="label">Tension</span>
+                    <strong>{{ previewDoc().bloodPressure }} <small>mmHg</small></strong>
+                  </div>
+                  <div class="detail-card" *ngIf="previewDoc().heartRate">
+                    <span class="label">Pouls</span>
+                    <strong>{{ previewDoc().heartRate }} <small>bpm</small></strong>
+                  </div>
+                  <div class="detail-card" *ngIf="previewDoc().temperature">
+                    <span class="label">Température</span>
+                    <strong>{{ previewDoc().temperature }} <small>°C</small></strong>
+                  </div>
+                  <div class="detail-card" *ngIf="previewDoc().weight">
+                    <span class="label">Poids</span>
+                    <strong>{{ previewDoc().weight }} <small>kg</small></strong>
+                  </div>
+                </div>
+                <div class="result-box mt-4">
+                  <label>Résultats & Observations</label>
+                  <p>{{ previewDoc().result }}</p>
+                </div>
+              </div>
+            } @else if (isPreviewable(previewDoc())) {
+              @if (previewDoc().mimeType?.startsWith('image/')) {
+                <img [src]="docUrl(previewDoc())" alt="Document Preview">
+              } @else {
+                <iframe [src]="docUrl(previewDoc())" frameborder="0"></iframe>
+              }
+            } @else {
+              <div class="no-preview">
+                <lucide-icon [img]="iconFileText" size="64"></lucide-icon>
+                <p>Aperçu non disponible pour ce type de fichier.</p>
+                <button class="cc-btn cc-btn-primary" (click)="downloadDoc(previewDoc())">Télécharger pour voir</button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }

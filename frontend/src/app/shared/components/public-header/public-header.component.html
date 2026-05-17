@@ -1,0 +1,50 @@
+<header class="header">
+  <div class="container main-header">
+
+    <!-- LOGO -->
+    <div class="logo" routerLink="/">
+      <div class="logo-icon">+</div>
+      <span>CancerCare</span>
+    </div>
+
+    <!-- DESKTOP NAVBAR -->
+    <nav class="nav desktop-only">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Accueil</a>
+      <a routerLink="/about" routerLinkActive="active">À Propos</a>
+      <a routerLink="/resources" routerLinkActive="active">Ressources</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </nav>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <!-- THEME TOGGLE -->
+      <button class="tool-btn" (click)="theme.toggle()" title="Thème">
+        <lucide-icon [img]="themeIcon()" size="20"></lucide-icon>
+      </button>
+
+      <div class="auth-btns desktop-only">
+        <button routerLink="/auth/login" class="login-btn">Connexion</button>
+        <button routerLink="/auth/register" class="signup-btn">Inscription</button>
+      </div>
+
+      <!-- MOBILE MENU TOGGLE -->
+      <button class="mobile-toggle" (click)="toggleMobileMenu()">
+        <lucide-icon [img]="isMobileMenuOpen() ? X : Menu" size="24"></lucide-icon>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- MOBILE MENU OVERLAY -->
+  <div class="mobile-menu" [class.open]="isMobileMenuOpen()">
+    <nav class="mobile-nav">
+      <a routerLink="/" (click)="isMobileMenuOpen.set(false)">Accueil</a>
+      <a routerLink="/about" (click)="isMobileMenuOpen.set(false)">À Propos</a>
+      <a routerLink="/resources" (click)="isMobileMenuOpen.set(false)">Ressources</a>
+      <a routerLink="/contact" (click)="isMobileMenuOpen.set(false)">Contact</a>
+      <hr>
+      <button routerLink="/auth/login" class="mobile-btn" (click)="isMobileMenuOpen.set(false)">Connexion</button>
+      <button routerLink="/auth/register" class="mobile-btn primary" (click)="isMobileMenuOpen.set(false)">Inscription</button>
+    </nav>
+  </div>
+</header>

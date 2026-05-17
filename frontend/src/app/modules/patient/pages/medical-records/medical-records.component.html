@@ -1,0 +1,97 @@
+<div class="medical-records-hub">
+      
+  <header class="section-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <lucide-icon [img]="iconFolder" size="24"></lucide-icon>
+      </div>
+      <div>
+        <h1>Dossier Médical</h1>
+        <p>Gérez vos analyses, rapports et documents de santé en toute sécurité.</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="search-box">
+        <lucide-icon [img]="iconSearch" size="18"></lucide-icon>
+        <input type="text" placeholder="Rechercher un document..." (input)="onSearch($event)">
+      </div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    
+    <!-- DOCS GRID -->
+    <div class="docs-grid" *ngIf="documents().length > 0; else emptyState">
+      <div class="doc-card fade-in" *ngFor="let doc of pagedDocs()">
+        <div class="doc-icon" [class.is-analysis]="doc.isAnalysis">
+          <lucide-icon [img]="doc.isAnalysis ? iconShield : iconFileText" size="32"></lucide-icon>
+        </div>
+        
+        <div class="doc-body">
+          <div class="doc-meta">
+            <span class="doc-type">{{ doc.typeLabel || doc.documentType }}</span>
+            <span class="doc-date">{{ doc.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <h3 class="doc-title">{{ doc.originalName || doc.title || doc.name }}</h3>
+          
+          <div class="doc-actions">
+            <button class="btn-action view" (click)="viewDoc(doc)">
+              <lucide-icon [img]="iconEye" size="16"></lucide-icon>
+              Voir
+            </button>
+            <button class="btn-action download" (click)="downloadDoc(doc)">
+              <lucide-icon [img]="iconDownload" size="16"></lucide-icon>
+              PDF
+            </button>
+            <button class="btn-action delete" (click)="deleteDoc(doc._id)">
+              <lucide-icon [img]="iconTrash" size="16"></lucide-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination" *ngIf="totalPages() > 1">
+      <button [disabled]="page() === 1" (click)="prevPage()">
+        <lucide-icon [img]="iconChevronLeft" size="18"></lucide-icon>
+      </button>
+      <span>Page {{ page() }} sur {{ totalPages() }}</span>
+      <button [disabled]="page() === totalPages()" (click)="nextPage()">
+        <lucide-icon [img]="iconChevronRight" size="18"></lucide-icon>
+      </button>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">📂</div>
+        <h3>Aucun document trouvé</h3>
+        <p>Votre dossier médical est vide pour le moment.</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <!-- PREVIEW MODAL -->
+  <div class="preview-modal" *ngIf="previewDoc()" (click)="closePreview()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ previewDoc().originalName || previewDoc().title }}</h3>
+        <button class="close-btn" (click)="closePreview()">✕</button>
+      </div>
+      <div class="modal-body">
+        <ng-container *ngIf="isPreviewable(previewDoc()); else notPreviewable">
+          <img *ngIf="previewDoc().mimeType?.startsWith('image/')" [src]="docUrl(previewDoc())">
+          <iframe *ngIf="previewDoc().mimeType === 'application/pdf'" [src]="docUrl(previewDoc()) | safe:'resourceUrl'"></iframe>
+        </ng-container>
+        <ng-template #notPreviewable>
+          <div class="no-preview">
+            <p>Aperçu non disponible pour ce type de fichier.</p>
+            <button class="btn-primary" (click)="downloadDoc(previewDoc())">Télécharger le PDF</button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,85 @@
+<div class="page">
+
+      <div class="card">
+
+        <!-- HEADER -->
+        <div class="header">
+          <h1>Mon Profil</h1>
+          <p>Gère tes informations personnelles et médicales</p>
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="section">
+          <div class="title">
+            <lucide-icon [img]="User" size="18"></lucide-icon>
+            Informations personnelles
+          </div>
+
+          <form [formGroup]="userForm" (ngSubmit)="updatePersonal()" class="form">
+
+            <div class="grid">
+              <input formControlName="firstName" placeholder="Prénom" />
+              <input formControlName="lastName" placeholder="Nom" />
+            </div>
+
+            <input formControlName="email" readonly placeholder="Email" />
+            <input formControlName="phone" placeholder="Téléphone" />
+
+            <button class="btn">
+              <lucide-icon [img]="Save" size="16"></lucide-icon>
+              Enregistrer
+            </button>
+
+          </form>
+        </div>
+
+        <!-- MEDICAL -->
+        <div class="section">
+          <div class="title">
+            <lucide-icon [img]="HeartPulse" size="18"></lucide-icon>
+            Profil médical
+          </div>
+
+          <div class="form">
+
+            <div class="grid">
+              <select [(ngModel)]="medicalProfile.cancerType">
+                <option>Poumon</option>
+                <option>Sein</option>
+                <option>Colon</option>
+                <option>Prostate</option>
+              </select>
+
+              <select [(ngModel)]="medicalProfile.stage">
+                <option>Stade I</option>
+                <option>Stade II</option>
+                <option>Stade III</option>
+                <option>Stade IV</option>
+              </select>
+            </div>
+
+            <input [(ngModel)]="medicalProfile.allergies" placeholder="Allergies" />
+
+            <button class="btn secondary">
+              <lucide-icon [img]="Save" size="16"></lucide-icon>
+              Mettre à jour
+            </button>
+
+          </div>
+        </div>
+
+        <!-- DANGER -->
+        <div class="danger">
+          <div>
+            <h3>Zone dangereuse</h3>
+            <p>Suppression du compte irréversible</p>
+          </div>
+
+          <button class="danger-btn">
+            <lucide-icon [img]="Trash2" size="16"></lucide-icon>
+            Supprimer
+          </button>
+        </div>
+
+      </div>
+    </div>

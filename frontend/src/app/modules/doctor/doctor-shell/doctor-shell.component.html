@@ -1,0 +1,99 @@
+<div class="doctor-layout">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">+</div>
+        <span *ngIf="!isSidebarCollapsed">CancerCare</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/doctor/dashboard" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="Dashboard" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Tableau de bord</span>
+      </a>
+      
+      <a routerLink="/doctor/patients" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="Users" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Mes Patients</span>
+      </a>
+
+      <a routerLink="/doctor/planning" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="Calendar" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Planning & RDV</span>
+      </a>
+
+      <a routerLink="/doctor/prescriptions" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="Pill" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Prescriptions</span>
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a routerLink="/doctor/alerts" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="ShieldAlert" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Alertes IA</span>
+        <span class="badge red" *ngIf="!isSidebarCollapsed">4</span>
+      </a>
+
+      <a routerLink="/doctor/messages" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="MessageSquare" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Messagerie</span>
+      </a>
+
+      <a routerLink="/doctor/notifications" routerLinkActive="active" class="nav-item">
+        <lucide-icon [img]="Bell" size="20"></lucide-icon>
+        <span *ngIf="!isSidebarCollapsed">Notifications</span>
+        <span class="badge blue" *ngIf="!isSidebarCollapsed && notif.unreadCount() > 0">{{ notif.unreadCount() }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/doctor/profile" class="user-block">
+        <div class="user-avatar">{{ user()?.lastName?.[0] }}</div>
+        <div class="user-info" *ngIf="!isSidebarCollapsed">
+          <strong>Dr. {{ user()?.lastName }}</strong>
+          <span>{{ user()?.doctorProfile?.specialty || 'Médecin' }}</span>
+        </div>
+      </a>
+      <button class="btn-logout" (click)="logout()" title="Déconnexion">
+        <lucide-icon [img]="LogOut" size="20"></lucide-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main-container">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="btn-toggle" (click)="isSidebarCollapsed = !isSidebarCollapsed">
+          <lucide-icon [img]="Dashboard" size="20"></lucide-icon>
+        </button>
+        <div class="breadcrumb">
+          <span>Plateforme Médicale</span>
+          <span class="sep">/</span>
+          <span class="current">Aperçu</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="search-bar">
+          <lucide-icon [img]="Users" size="16"></lucide-icon>
+          <input type="text" placeholder="Rechercher un patient...">
+        </div>
+        <button class="btn-icon">
+          <lucide-icon [img]="Bell" size="20"></lucide-icon>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT OUTLET -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+</div>

@@ -1,0 +1,10 @@
+<div class="toast-host" aria-live="polite" aria-relevant="additions removals">
+      @for (toast of toasts(); track toast.id) {
+        <button type="button" class="toast" [class]="toast.kind" (click)="dismiss(toast.id)">
+          <strong>{{ toast.title }}</strong>
+          @if (toast.message) {
+            <span>{{ toast.message }}</span>
+          }
+        </button>
+      }
+    </div>

@@ -1,0 +1,151 @@
+<div class="auth-container">
+  
+  <div class="auth-card">
+    <!-- BACK BUTTON -->
+    <a routerLink="/" class="back-link">
+      <lucide-icon [img]="ArrowLeft" size="18"></lucide-icon>
+      Retour à l'accueil
+    </a>
+
+    <div class="auth-header">
+      <div class="logo-box">+</div>
+      <h1>Créer votre <span>compte</span></h1>
+      <p>Rejoignez la communauté CancerCare dès aujourd'hui</p>
+    </div>
+
+    <form (ngSubmit)="submit()" class="auth-form">
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="User" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.firstName" name="firstName" type="text" placeholder="Jean" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nom</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="User" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.lastName" name="lastName" type="text" placeholder="Dupont" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="Mail" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.email" name="email" type="email" placeholder="votre&#64;email.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="Phone" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.phone" name="phone" type="tel" placeholder="+216 -- --- ---">
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCTOR SPECIFIC FIELDS -->
+      @if (formData.role === 'doctor') {
+        <div class="form-row doctor-fields">
+          <div class="form-group">
+            <label>Spécialité</label>
+            <div class="input-wrapper">
+              <lucide-icon [img]="Stethoscope" size="18" class="input-icon"></lucide-icon>
+              <input [(ngModel)]="formData.specialty" name="specialty" type="text" placeholder="Oncologue, etc." required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Numéro RPPS</label>
+            <div class="input-wrapper">
+              <lucide-icon [img]="Hash" size="18" class="input-icon"></lucide-icon>
+              <input [(ngModel)]="formData.rppsNumber" name="rppsNumber" type="text" placeholder="1010..." required>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="Lock" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.password" [type]="showPassword() ? 'text' : 'password'" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirmer</label>
+          <div class="input-wrapper">
+            <lucide-icon [img]="ShieldCheck" size="18" class="input-icon"></lucide-icon>
+            <input [(ngModel)]="formData.confirmPassword" [type]="showPassword() ? 'text' : 'password'" name="confirmPassword" placeholder="••••••••" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-selector">
+        <label class="role-card" [class.active]="formData.role === 'patient'">
+          <input type="radio" name="role" value="patient" [(ngModel)]="formData.role">
+          <span class="icon">🧘</span>
+          <span class="label">Patient</span>
+        </label>
+        <label class="role-card" [class.active]="formData.role === 'doctor'">
+          <input type="radio" name="role" value="doctor" [(ngModel)]="formData.role">
+          <span class="icon">👨‍⚕️</span>
+          <span class="label">Médecin</span>
+        </label>
+      </div>
+
+      @if(error()) {
+        <div class="error-box">
+          <div class="error-main">
+            <span class="icon">⚠️</span>
+            {{ error() }}
+          </div>
+          @if(validationErrors().length > 0) {
+            <ul class="error-details">
+              @for(err of validationErrors(); track err) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      <button type="submit" class="submit-btn" [disabled]="loading()">
+        {{ loading() ? 'Création du compte...' : 'Créer mon compte' }}
+      </button>
+
+      <div class="auth-footer">
+        Déjà un compte ? <a routerLink="/auth/login">Se connecter</a>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="auth-decoration">
+    <div class="decoration-content">
+      <h2>Rejoignez un réseau de <span>confiance</span>.</h2>
+      <p>Accédez à des outils de suivi, une bibliothèque de ressources et une équipe médicale dédiée.</p>
+      
+      <div class="features-list">
+        <div class="feature-item">
+          <span class="check">✓</span>
+          <p>Suivi des symptômes en temps réel</p>
+        </div>
+        <div class="feature-item">
+          <span class="check">✓</span>
+          <p>Dossier médical sécurisé</p>
+        </div>
+        <div class="feature-item">
+          <span class="check">✓</span>
+          <p>Messagerie directe avec vos médecins</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

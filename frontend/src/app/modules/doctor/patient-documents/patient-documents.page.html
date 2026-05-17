@@ -1,0 +1,193 @@
+<div class="docs-container">
+      <header class="page-header">
+        <a [routerLink]="['/doctor/patient', id]" class="back-btn">
+          <lucide-icon [img]="iconChevronLeft" size="20"></lucide-icon> Dossier Patient
+        </a>
+        <div class="actions">
+          <button class="secondary-btn" (click)="toggleUploadMode()">
+            <lucide-icon [img]="mode() === 'list' ? iconPlus : iconX" size="18"></lucide-icon> 
+            {{ mode() === 'list' ? 'Nouveau Document' : 'Annuler' }}
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- MODE: LIST -->
+        @if (mode() === 'list') {
+          <div class="docs-grid fade-in">
+            <section class="panel glass">
+              <div class="panel-head">
+                <h2><lucide-icon [img]="iconFileText" size="20"></lucide-icon> Documents Médicaux</h2>
+              </div>
+              <div class="table-container">
+                <table class="modern-table">
+                  <thead>
+                    <tr>
+                      <th>Document</th>
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let doc of documents()">
+                      <td>
+                        <div class="doc-cell">
+                          <div class="doc-icon">📄</div>
+                          <strong>{{ doc.originalName || doc.title }}</strong>
+                        </div>
+                      </td>
+                      <td><span class="type-badge">{{ doc.documentType }}</span></td>
+                      <td>{{ doc.createdAt | date:'dd/MM/yyyy' }}</td>
+                      <td>
+                        <div class="actions">
+                          <a [href]="doc.fileUrl" target="_blank" class="icon-btn" title="Voir"><lucide-icon [img]="iconFileText" size="16"></lucide-icon></a>
+                          <button class="icon-btn danger" (click)="deleteDoc(doc._id)" title="Supprimer"><lucide-icon [img]="iconTrash" size="16"></lucide-icon></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="empty-state" *ngIf="documents().length === 0">
+                  <p>Aucun document pour ce patient.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        }
+
+        <!-- MODE: CREATE (Upload or Form) -->
+        @if (mode() === 'create') {
+          <div class="create-modes fade-in">
+            <div class="selection-grid" *ngIf="!subMode()">
+              <button class="mode-card glass" (click)="subMode.set('upload')">
+                <lucide-icon [img]="iconFileUp" size="32"></lucide-icon>
+                <h3>Upload de fichier</h3>
+                <p>Uploader une ordonnance, un scanner ou une analyse existante.</p>
+              </button>
+              <button class="mode-card glass" (click)="subMode.set('form')">
+                <lucide-icon [img]="iconClipboardList" size="32"></lucide-icon>
+                <h3>Analyse Médicale</h3>
+                <p>Saisir manuellement les résultats d'une analyse structurée.</p>
+              </button>
+              <button class="mode-card glass" (click)="subMode.set('medication')">
+                <lucide-icon [img]="iconPill" size="32"></lucide-icon>
+                <h3>Prescrire un Traitement</h3>
+                <p>Ajouter un médicament et générer une ordonnance PDF.</p>
+              </button>
+            </div>
+
+            <!-- UPLOAD FORM -->
+            <div class="form-panel glass" *ngIf="subMode() === 'upload'">
+              <h3>Uploader un document</h3>
+              <div class="upload-zone" (click)="fileInput.click()">
+                <input type="file" #fileInput (change)="onFileSelected($event)" hidden />
+                <lucide-icon [img]="iconUpload" size="48" *ngIf="!selectedFile"></lucide-icon>
+                <lucide-icon [img]="iconCheckCircle2" size="48" *ngIf="selectedFile" style="color: #10b981;"></lucide-icon>
+                <p>{{ selectedFile ? selectedFile.name : 'Cliquez pour choisir un fichier' }}</p>
+              </div>
+              <form [formGroup]="uploadForm" (ngSubmit)="uploadDocument()" class="mt-4">
+                <div class="form-grid">
+                  <label>Type de document
+                    <select formControlName="documentType">
+                      <option value="prescription">Ordonnance</option>
+                      <option value="mri">IRM</option>
+                      <option value="ct_scan">Scanner</option>
+                      <option value="analysis">Analyse</option>
+                      <option value="other">Autre</option>
+                    </select>
+                  </label>
+                  <label>Libellé (optionnel)
+                    <input formControlName="label" placeholder="ex: Radio thorax" />
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="secondary-btn" (click)="subMode.set(null)">Retour</button>
+                  <button type="submit" class="primary-btn" [disabled]="!selectedFile || saving()">
+                    {{ saving() ? 'Envoi...' : 'Uploader le document' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- MANUAL FORM (ANALYSIS) -->
+            <div class="form-panel glass" *ngIf="subMode() === 'form'">
+              <h3>Saisir une analyse médicale structurée</h3>
+              <form [formGroup]="analysisForm" (ngSubmit)="saveAnalysis()">
+                <div class="form-grid">
+                  <label class="full">Titre de l'examen
+                    <input formControlName="title" placeholder="ex: Constantes Vitales / Bilan" />
+                  </label>
+                  
+                  <label>Tension Artérielle (mmHg)
+                    <input formControlName="bloodPressure" placeholder="ex: 12/8" />
+                  </label>
+                  <label>Fréquence Cardiaque (bpm)
+                    <input type="number" formControlName="heartRate" placeholder="ex: 72" />
+                  </label>
+                  <label>Température (°C)
+                    <input type="number" step="0.1" formControlName="temperature" placeholder="ex: 37.2" />
+                  </label>
+                  <label>Glycémie (g/L)
+                    <input type="number" step="0.01" formControlName="bloodSugar" placeholder="ex: 0.95" />
+                  </label>
+                  <label>Poids (kg)
+                    <input type="number" step="0.1" formControlName="weight" placeholder="ex: 70.5" />
+                  </label>
+                  <label>Date de l'examen
+                    <input type="date" formControlName="date" />
+                  </label>
+
+                  <label class="full">Observations & Recommandations
+                    <textarea formControlName="result" rows="4" placeholder="Détails de l'examen..."></textarea>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="secondary-btn" (click)="subMode.set(null)">Retour</button>
+                  <button type="submit" class="primary-btn" [disabled]="analysisForm.invalid || saving()">
+                    <lucide-icon [img]="iconCheckCircle2" size="18" *ngIf="!saving()"></lucide-icon>
+                    {{ saving() ? 'Enregistrement...' : 'Enregistrer et Envoyer' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- MEDICATION FORM -->
+            <div class="form-panel glass" *ngIf="subMode() === 'medication'">
+              <h3>Prescrire un nouveau traitement</h3>
+              <form [formGroup]="treatmentForm" (ngSubmit)="saveTreatment()">
+                <div class="form-grid">
+                  <label class="full">Nom du médicament *
+                    <input formControlName="name" placeholder="ex: Paracétamol, Tamoxifène..." />
+                  </label>
+                  
+                  <label>Dosage *
+                    <input formControlName="dosage" placeholder="ex: 500mg, 1 comprimé" />
+                  </label>
+                  <label>Fréquence *
+                    <input formControlName="frequency" placeholder="ex: 3 fois par jour, Matin et Soir" />
+                  </label>
+                  <label>Date de début
+                    <input type="date" formControlName="startsAt" />
+                  </label>
+                  <label>Durée / Date de fin
+                    <input type="text" formControlName="duration" placeholder="ex: 10 jours, Jusqu'au 15/06" />
+                  </label>
+
+                  <label class="full">Instructions particulières
+                    <textarea formControlName="instructions" rows="3" placeholder="À prendre pendant le repas, éviter l'exposition au soleil..."></textarea>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="secondary-btn" (click)="subMode.set(null)">Retour</button>
+                  <button type="submit" class="primary-btn" [disabled]="treatmentForm.invalid || saving()">
+                    <lucide-icon [img]="iconCheckCircle2" size="18" *ngIf="!saving()"></lucide-icon>
+                    {{ saving() ? 'Génération Ordonnance...' : 'Prescrire le Traitement' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+      </div>
+    </div>

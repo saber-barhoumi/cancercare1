@@ -1,0 +1,98 @@
+<section class="dashboard-page">
+      <header class="dashboard-top">
+        <div>
+          <span class="eyebrow">Administration</span>
+          <h1>Dashboard global</h1>
+          <p class="muted">Suivi système, utilisateurs, médecins à valider ({{ pendingDoctors() }}) et activité plateforme.</p>
+        </div>
+        <div class="top-actions">
+          <a class="btn-secondary" routerLink="/admin/users" [queryParams]="{ filter: 'pending' }">
+            <lucide-icon [img]="UserCheck" size="18"></lucide-icon>
+            Valider médecins ({{ pendingDoctors() }})
+          </a>
+          <a class="btn-secondary" routerLink="/admin/users">
+            <lucide-icon [img]="Users" size="18"></lucide-icon>
+            Utilisateurs
+          </a>
+          <a class="btn-primary" routerLink="/admin/stats">
+            <lucide-icon [img]="BarChart3" size="18"></lucide-icon>
+            Voir statistiques
+          </a>
+        </div>
+      </header>
+
+      <div class="metrics-grid">
+        <article class="metric-card">
+          <div class="metric-icon blue"><lucide-icon [img]="Users" size="22"></lucide-icon></div>
+          <span>Utilisateurs</span>
+          <strong>{{ stats()?.users ?? '—' }}</strong>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon green"><lucide-icon [img]="UserPlus" size="22"></lucide-icon></div>
+          <span>Patients</span>
+          <strong>{{ stats()?.patients ?? '—' }}</strong>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon orange"><lucide-icon [img]="Activity" size="22"></lucide-icon></div>
+          <span>Médecins actifs</span>
+          <strong>{{ stats()?.activeDoctors ?? '—' }}</strong>
+        </article>
+        <article class="metric-card" [class.alert-metric]="pendingDoctors() > 0">
+          <div class="metric-icon red"><lucide-icon [img]="AlertTriangle" size="22"></lucide-icon></div>
+          <span>Médecins à accepter</span>
+          <strong>{{ pendingDoctors() }}</strong>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2><lucide-icon [img]="Clock" size="19"></lucide-icon> Activité &amp; données</h2>
+            <button class="btn-link" type="button" (click)="loadStats()"><lucide-icon [img]="RefreshCw" size="14"></lucide-icon> Actualiser</button>
+          </div>
+          <div class="activity-list">
+            <article class="activity-row info">
+              <span></span>
+              <div>
+                <strong>Rendez-vous enregistrés</strong>
+                <p>{{ stats()?.appointments ?? '—' }} rendez-vous</p>
+              </div>
+            </article>
+            <article class="activity-row success">
+              <span></span>
+              <div>
+                <strong>Documents médicaux</strong>
+                <p>{{ stats()?.documents ?? '—' }} fichiers · {{ stats()?.prescriptions ?? '—' }} ordonnances indexées</p>
+              </div>
+            </article>
+            <article class="activity-row warning">
+              <span></span>
+              <div>
+                <strong>Ressources &amp; messages</strong>
+                <p>{{ stats()?.resources ?? '—' }} ressources · {{ stats()?.messages ?? '—' }} messages</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2><lucide-icon [img]="ShieldCheck" size="19"></lucide-icon> Services</h2>
+          </div>
+          <div class="service-list">
+            <div class="service-row">
+              <span><lucide-icon [img]="Server" size="18"></lucide-icon> API Gateway</span>
+              <strong>En ligne</strong>
+            </div>
+            <div class="service-row">
+              <span><lucide-icon [img]="Database" size="18"></lucide-icon> Base de données</span>
+              <strong>Optimisé</strong>
+            </div>
+            <div class="service-row">
+              <span><lucide-icon [img]="ShieldCheck" size="18"></lucide-icon> Sécurité</span>
+              <strong>Prêt</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>

@@ -1,0 +1,98 @@
+<div class="page">
+
+  <!-- HEADER (pro + navigation buttons) -->
+  <header class="header">
+    <div>
+      <span class="eyebrow">Dashboard Patient</span>
+      <h1>Bonjour {{ data()?.profile?.firstName || '' }}</h1>
+      <p class="muted">Votre suivi médical en un coup d'œil.</p>
+    </div>
+
+    <!-- PATIENT ACTION BUTTONS -->
+    <div class="actions">
+      <a class="btn-mini" routerLink="/patient/medical-record">Dossier</a>
+      <a class="btn-mini" routerLink="/patient/medications">Traitements</a>
+      <a class="btn-primary-mini" routerLink="/patient/appointments">
+        <lucide-icon [img]="Calendar" size="14"></lucide-icon> RDV
+      </a>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section class="grid">
+    <div class="card glass">
+      <div class="icon-mini blue"><lucide-icon [img]="Pill" size="18"></lucide-icon></div>
+      <div class="stat-meta">
+        <span>Traitements</span>
+        <b>{{ data()?.stats?.activeTreatments || 0 }}</b>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="icon-mini green"><lucide-icon [img]="Activity" size="18"></lucide-icon></div>
+      <div class="stat-meta">
+        <span>Analyses</span>
+        <b>{{ data()?.stats?.analyses || 0 }}</b>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="icon-mini purple"><lucide-icon [img]="FileText" size="18"></lucide-icon></div>
+      <div class="stat-meta">
+        <span>Documents</span>
+        <b>{{ data()?.stats?.timelineItems || 0 }}</b>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="icon-mini orange"><lucide-icon [img]="CheckCircle2" size="18"></lucide-icon></div>
+      <div class="stat-meta">
+        <span>Statut</span>
+        <b class="status-val">{{ data()?.profile?.status || 'Actif' }}</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section class="content">
+
+    <!-- MEDICAL RECORD -->
+    <div class="panel">
+      <h2>Dossier médical</h2>
+
+      <div class="mini">
+        <p><b>Diagnostic:</b> {{ data()?.record?.diagnosis || '-' }}</p>
+        <p><b>Type:</b> {{ data()?.record?.cancerType || '-' }}</p>
+      </div>
+
+      <div class="list">
+        <div *ngFor="let item of data()?.record?.timeline?.slice(0,3)">
+          <span>{{ item.date | date:'dd/MM' }}</span>
+          <p>{{ item.title }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TREATMENTS -->
+    <div class="panel">
+      <h2>Traitements</h2>
+
+      <div *ngFor="let t of data()?.treatments" class="treat-item">
+        <div>
+          <b>{{ t.name }}</b>
+          <small>{{ t.dosage }} · {{ t.frequency }}</small>
+        </div>
+
+        <button (click)="markTaken(t._id)">OK</button>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    © 2026 CancerCare - Tous droits réservés
+  </footer>
+
+</div>

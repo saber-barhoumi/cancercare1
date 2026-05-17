@@ -1,0 +1,13 @@
+<div class="app-shell">
+      <aside class="app-sidebar">
+        <ng-content select="[sidebar]" />
+      </aside>
+      <div class="app-shell-main">
+        <header class="app-shell-header">
+          <ng-content select="[header]" />
+        </header>
+        <main class="app-shell-content">
+          <router-outlet />
+        </main>
+      </div>
+    </div>

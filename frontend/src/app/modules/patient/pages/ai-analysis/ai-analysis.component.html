@@ -1,0 +1,174 @@
+<div class="ai-analysis-hub">
+      
+  <header class="section-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <lucide-icon [img]="Brain" size="24"></lucide-icon>
+      </div>
+      <div>
+        <h1>Analyse IA Prédictive</h1>
+        <p>Utilisez notre intelligence artificielle pour décrypter vos documents médicaux.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-layout" *ngIf="!result()">
+    
+    <!-- UPLOAD ZONE -->
+    <div class="upload-section" [class.processing]="isProcessing()">
+      <div class="upload-card" 
+           (dragover)="$event.preventDefault()" 
+           (drop)="onFileDropped($event)"
+           *ngIf="!selectedFile()">
+        <div class="upload-icon">
+          <lucide-icon [img]="Scan" size="48"></lucide-icon>
+        </div>
+        <h3>Déposez votre document ici</h3>
+        <p>Glissez-déposez une image d'ordonnance, d'IRM ou de scanner (JPG, PNG)</p>
+        <label class="btn-primary">
+          Parcourir les fichiers
+          <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+        </label>
+      </div>
+
+      <!-- FILE PREVIEW -->
+      <div class="preview-card fade-in" *ngIf="selectedFile() && !isProcessing()">
+        <div class="preview-header">
+          <div class="file-info">
+            <lucide-icon [img]="ImageIcon" size="24"></lucide-icon>
+            <div>
+              <strong>{{ selectedFile()?.name }}</strong>
+              <span>{{ (selectedFile()?.size || 0) / 1024 | number:'1.0-0' }} KB</span>
+            </div>
+          </div>
+          <button class="btn-icon" (click)="reset()"><lucide-icon [img]="X"></lucide-icon></button>
+        </div>
+        <div class="preview-body">
+          <img [src]="previewUrl()" *ngIf="previewUrl()">
+        </div>
+        <div class="preview-footer">
+          <button class="btn-start" (click)="startAnalysis()">
+            <lucide-icon [img]="Sparkles" size="18"></lucide-icon>
+            Lancer l'analyse intelligente
+          </button>
+        </div>
+      </div>
+
+      <!-- PROCESSING STATE -->
+      <div class="processing-card fade-in" *ngIf="isProcessing()">
+        <div class="pipeline-loader">
+          <div class="loader-circle"></div>
+          <lucide-icon [img]="Brain" class="brain-pulse" size="40"></lucide-icon>
+        </div>
+        <h2>Analyse en cours...</h2>
+        <p>Notre IA médicale traite votre document couche par couche.</p>
+        
+        <div class="pipeline-steps">
+          <div class="step" *ngFor="let step of pipeline()" [class]="step.status">
+            <div class="step-icon">
+              <lucide-icon [img]="step.icon" size="18"></lucide-icon>
+            </div>
+            <div class="step-info">
+              <span class="label">{{ step.label }}</span>
+              <span class="status-text">{{ step.status === 'completed' ? 'Terminé' : (step.status === 'processing' ? 'En cours...' : 'En attente') }}</span>
+            </div>
+            <div class="step-check" *ngIf="step.status === 'completed'">
+              <lucide-icon [img]="CheckCircle2" size="16"></lucide-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES INFO -->
+    <div class="info-section">
+      <div class="feature-info-card">
+        <div class="f-icon"><lucide-icon [img]="ShieldCheck" size="24"></lucide-icon></div>
+        <h4>Sécurité Totale</h4>
+        <p>Vos données sont anonymisées et traitées localement selon les normes HDS.</p>
+      </div>
+      <div class="feature-info-card">
+        <div class="f-icon"><lucide-icon [img]="Sparkles" size="24"></lucide-icon></div>
+        <h4>IA Spécialisée</h4>
+        <p>Modèles entraînés spécifiquement sur l'oncologie et l'imagerie médicale.</p>
+      </div>
+      <div class="feature-info-card">
+        <div class="f-icon"><lucide-icon [img]="Filter" size="24"></lucide-icon></div>
+        <h4>Aide au Diagnostic</h4>
+        <p>Un outil d'accompagnement pour mieux comprendre vos résultats.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div class="results-view fade-in-up" *ngIf="result()">
+    <div class="result-header">
+      <div class="modality-badge">
+        <lucide-icon [img]="getRouteIcon(result().modality)" size="20"></lucide-icon>
+        {{ result().modality }}
+      </div>
+      <button class="btn-reset" (click)="reset()">Nouvelle analyse</button>
+    </div>
+
+    <div class="result-grid">
+      <!-- MAIN SUMMARY -->
+      <div class="card summary-card">
+        <div class="card-head">
+          <lucide-icon [img]="FileText" size="20"></lucide-icon>
+          <h3>Résumé de l'analyse</h3>
+        </div>
+        <div class="summary-text">
+          <p>{{ result().summary }}</p>
+        </div>
+        <div class="confidence-meter">
+          <span>Confiance IA</span>
+          <div class="bar-bg">
+            <div class="bar-fill" [style.width.%]="result().confidence * 100"></div>
+          </div>
+          <strong>{{ result().confidence * 100 | number:'1.0-0' }}%</strong>
+        </div>
+      </div>
+
+      <!-- DETAILS -->
+      <div class="card details-card">
+        <div class="card-head">
+          <lucide-icon [img]="Filter" size="20"></lucide-icon>
+          <h3>Points Clés</h3>
+        </div>
+        <div class="key-points">
+          <div class="point" *ngFor="let point of result().keyPoints">
+            <lucide-icon [img]="CheckCircle2" size="16" class="p-icon"></lucide-icon>
+            {{ point }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="card alerts-card" [class.urgent]="result().status === 'urgent'">
+        <div class="card-head">
+          <lucide-icon [img]="AlertTriangle" size="20"></lucide-icon>
+          <h3>Recommandations</h3>
+        </div>
+        <div class="alert-item" *ngFor="let rec of result().recommendations">
+          {{ rec }}
+        </div>
+      </div>
+
+      <!-- NEXT STEPS -->
+      <div class="next-steps-banner">
+        <div class="banner-content">
+          <div class="b-icon"><lucide-icon [img]="ShieldAlert" size="32"></lucide-icon></div>
+          <div>
+            <h4>Parlez-en à votre médecin</h4>
+            <p>Ces résultats sont générés par une IA et doivent être validés par votre équipe médicale.</p>
+          </div>
+        </div>
+        <button class="btn-white" routerLink="/patient/messages">
+          Contacter mon oncologue
+          <lucide-icon [img]="ArrowRight" size="18"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

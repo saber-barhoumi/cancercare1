@@ -1,0 +1,137 @@
+<section class="profile-page">
+      <div class="profile-header">
+        <div class="avatar-section">
+          @if (profile()?.user?.avatarUrl) {
+            <img [src]="profile()?.user?.avatarUrl" alt="Avatar" class="avatar-large" />
+          } @else {
+            <div class="avatar-placeholder">{{ initials() }}</div>
+          }
+          <button class="btn-upload" (click)="fileInput.click()">📷 Changer photo</button>
+          <input #fileInput type="file" accept="image/*" (change)="uploadAvatar($event)" style="display: none;" />
+        </div>
+        <div class="profile-info">
+          <h1>{{ profile()?.user?.firstName }} {{ profile()?.user?.lastName }}</h1>
+          <p class="role-badge">{{ roleLabel() }}</p>
+          <p class="email">✉️ {{ profile()?.user?.email }}</p>
+          <p class="status">Statut: <span [class]="profile()?.user?.status">{{ profile()?.user?.status }}</span></p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button [class.active]="activeTab() === 'info'" (click)="activeTab.set('info')">📝 Informations</button>
+        <button [class.active]="activeTab() === 'medical'" (click)="activeTab.set('medical')">🏥 Médical</button>
+        <button [class.active]="activeTab() === 'password'" (click)="activeTab.set('password')">🔒 Mot de passe</button>
+        <button [class.active]="activeTab() === 'account'" (click)="activeTab.set('account')">⚙️ Compte</button>
+      </div>
+
+      @if (message()) {
+        <p class="success">{{ message() }}</p>
+      }
+      @if (error()) {
+        <p class="form-error">{{ error() }}</p>
+      }
+
+      @if (activeTab() === 'info') {
+        <section class="panel">
+          <h2>📝 Informations Personnelles</h2>
+          <div class="form-grid">
+            <label>Prénom
+              <input name="firstName" [(ngModel)]="infoForm.firstName" placeholder="Votre prénom" />
+            </label>
+            <label>Nom
+              <input name="lastName" [(ngModel)]="infoForm.lastName" placeholder="Votre nom" />
+            </label>
+            <label>Email
+              <input type="email" name="email" [(ngModel)]="infoForm.email" placeholder="votre@email.com" />
+            </label>
+            <label>Téléphone
+              <input name="phone" [(ngModel)]="infoForm.phone" placeholder="+33 6 12 34 56 78" />
+            </label>
+            <label class="full">Adresse
+              <input name="address" [(ngModel)]="infoForm.address" placeholder="Votre adresse complète" />
+            </label>
+          </div>
+          <button class="primary" (click)="saveInfo()">💾 Enregistrer les modifications</button>
+        </section>
+      }
+
+      @if (activeTab() === 'medical') {
+        <section class="panel">
+          <h2>🏥 Informations Médicales</h2>
+          <div class="form-grid">
+            <label>Type de cancer
+              <input name="cancerType" [(ngModel)]="medicalForm.cancerType" placeholder="Ex: Sein, Poumon, Colon..." />
+            </label>
+            <label>Date de diagnostic
+              <input type="date" name="diagnosisDate" [(ngModel)]="medicalForm.diagnosisDate" />
+            </label>
+            <label>Date de naissance
+              <input type="date" name="birthDate" [(ngModel)]="medicalForm.birthDate" />
+            </label>
+          </div>
+          <div class="allergies-section">
+            <h3>🚨 Allergies</h3>
+            <div class="allergies-list">
+              @for (allergy of allergies(); track $index) {
+                <div class="allergy-tag">
+                  {{ allergy }}
+                  <button class="remove-btn" (click)="removeAllergy($index)">×</button>
+                </div>
+              }
+            </div>
+            <div class="add-allergy">
+              <input [(ngModel)]="newAllergy" placeholder="Ajouter une allergie..." (keyup.enter)="addAllergy()" />
+              <button class="btn-add" (click)="addAllergy()">+ Ajouter</button>
+            </div>
+          </div>
+          <button class="primary" (click)="saveMedical()">💾 Enregistrer les informations médicales</button>
+        </section>
+      }
+
+      @if (activeTab() === 'password') {
+        <section class="panel">
+          <h2>🔒 Changer le Mot de Passe</h2>
+          <div class="form-grid">
+            <label class="full">Ancien mot de passe
+              <input type="password" name="oldPassword" [(ngModel)]="passwordForm.oldPassword" placeholder="••••••••" />
+            </label>
+            <label>Nouveau mot de passe
+              <input type="password" name="newPassword" [(ngModel)]="passwordForm.newPassword" placeholder="••••••••" />
+            </label>
+            <label>Confirmer le nouveau mot de passe
+              <input type="password" name="confirmPassword" [(ngModel)]="passwordForm.confirmPassword" placeholder="••••••••" />
+            </label>
+          </div>
+          <p class="info-text">⚠️ Le mot de passe doit contenir au moins 8 caractères</p>
+          <button class="primary" (click)="changePassword()">🔐 Changer le mot de passe</button>
+        </section>
+      }
+
+      @if (activeTab() === 'account') {
+        <section class="panel">
+          <h2>⚙️ Paramètres du Compte</h2>
+          
+          <div class="account-section">
+            <h3>🔕 Désactiver le compte</h3>
+            <p>Votre compte sera temporairement désactivé. Vous pourrez le réactiver en vous reconnectant.</p>
+            <button class="btn-warning" (click)="deactivateAccount()">Désactiver mon compte</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="account-section danger-zone">
+            <h3>🗑️ Supprimer le compte</h3>
+            <p class="warning-text">⚠️ ATTENTION : Cette action est irréversible. Toutes vos données seront définitivement supprimées.</p>
+            <div class="delete-confirmation">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="deleteConfirmed" />
+                Je comprends que cette action est irréversible
+              </label>
+            </div>
+            <button class="btn-danger" [disabled]="!deleteConfirmed" (click)="deleteAccount()">
+              🗑️ Supprimer définitivement mon compte
+            </button>
+          </div>
+        </section>
+      }
+    </section>

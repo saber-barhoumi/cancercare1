@@ -1,0 +1,116 @@
+<section class="dashboard">
+      <div class="dashboard-head">
+        <div>
+          <span class="eyebrow">Médecin</span>
+          <h1>Dossiers Médicaux</h1>
+          <p class="muted">Dossier, timeline, analyses, examens et fichiers.</p>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel">
+          <h2>Sélection patient</h2>
+          <label>Patient\n            <select [value]="selectedPatientId()" (change)="selectPatient(($any($event.target)).value)">\n              <option value="">— Choisir —</option>\n              @for (p of patients(); track p._id) {\n                <option [value]="p._id">{{ p.firstName }} {{ p.lastName }} ({{ p.email }})</option>\n              }\n            </select>\n          </label>
+          @if (loadingPatients()) {
+            <p class="muted">Chargement patients…</p>
+          }
+        </section>
+
+        <section class="panel">
+          <h2>Actions</h2>
+          <form [formGroup]="timelineForm" (ngSubmit)="addTimeline()">
+            <div class="form-grid">
+              <label class="full">Titre\n                <input formControlName="title" placeholder="ex: Résultat examen, nouvelle analyse…" />\n              </label>
+              <label class="full">Description\n                <input formControlName="description" placeholder="Détails cliniques (MVP: texte libre)" />\n              </label>
+              <label>Date\n                <input type="date" formControlName="date" />\n              </label>
+              <label>Type\n                <select formControlName="type">\n                  <option value="analysis">analyse</option>\n                  <option value="exam">examen</option>\n                  <option value="note">note</option>\n                </select>\n              </label>
+            </div>
+            <div class="hero-actions">
+              <button class="primary" type="submit" [disabled]="timelineForm.invalid || saving()">Ajouter à la timeline</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <h3>Upload fichier médical</h3>
+          <div class="form-grid upload-inline">
+            <label>Type document\n              <select [value]="documentType()" (change)="documentType.set(($any($event.target)).value)">\n                <option value="prescription">Ordonnance</option>\n                <option value="mri">IRM</option>\n                <option value="ct_scan">Scanner</option>\n                <option value="analysis">Analyse</option>\n                <option value="other">Autre (PDF/image)</option>\n              </select>\n            </label>
+            <label>Fichier\n              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx,.dcm,.dicom" (change)="pickFile($event)" />\n            </label>
+          </div>
+          <button class="primary" type="button" (click)="upload()" [disabled]="!file() || !selectedPatientId() || saving()">Uploader</button>
+
+          @if (error()) {
+            <p class="form-error">{{ error() }}</p>
+          }
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Dossier</h2>
+        @if (!selectedPatientId()) {
+          <p class="muted">Sélectionnez un patient.</p>
+        } @else if (loadingRecord()) {
+          <p class="muted">Chargement dossier…</p>
+        } @else if (record()) {
+          <p><strong>Patient:</strong> {{ record()?.record?.patient?.firstName }} {{ record()?.record?.patient?.lastName }}</p>
+          <p><strong>Statut:</strong> <span class="tag">{{ record()?.record?.status }}</span></p>
+          <p><strong>Diagnostic:</strong> {{ record()?.record?.diagnosis || '—' }}</p>
+          <p><strong>Type de cancer:</strong> {{ record()?.record?.cancerType || '—' }}</p>
+
+          <div class="divider"></div>
+          <h3>Timeline médicale</h3>
+          <div class="timeline">
+            @for (item of timeline(); track $index) {
+              <div>
+                <span>{{ item.date | date:'dd/MM/yyyy' }}</span>
+                <p><strong>{{ item.title }}</strong> — {{ item.description }}</p>
+              </div>
+            } @empty {
+              <p class="muted">Aucune entrée.</p>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Documents</h2>
+        @if (!selectedPatientId()) {
+          <p class="muted">Sélectionnez un patient.</p>
+        } @else if (loadingDocs()) {
+          <p class="muted">Chargement documents…</p>
+        } @else {
+          <div class="doc-grid">
+            @for (doc of documents(); track doc._id) {
+              <article class="doc-card" [class.risk-urgent]="doc.riskLevel === 'urgent'" [class.risk-warning]="doc.riskLevel === 'warning'">
+                <div class="doc-card-head">
+                  <div class="doc-meta">
+                    <div class="doc-name">{{ doc.originalName }}</div>
+                    <div class="doc-type-label">{{ doc.typeLabel || doc.documentType }}</div>
+                  </div>
+                  <span class="status-badge badge-neutral">{{ doc.status }}</span>
+                </div>
+                @if (doc.riskLevel === 'urgent') {
+                  <div class="risk-row">Urgent</div>
+                }
+                <div class="doc-info-row">
+                  <span>{{ doc.createdAt | date:'dd/MM/yyyy' }}</span>
+                  <a class="muted-link" [href]="'http://localhost:5000' + doc.fileUrl" target="_blank" rel="noreferrer">Ouvrir</a>
+                </div>
+                <div class="doc-actions">
+                  <button class="ghost doc-btn" type="button" (click)="ocr(doc._id)" [disabled]="saving() || !doc.ocrSupported">OCR</button>
+                  <button class="primary doc-btn" type="button" (click)="analyze(doc._id)" [disabled]="saving()">Analyse IA</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="muted">Aucun document.</p>
+            }
+          </div>
+        }
+      </section>
+      @if (result()) {
+        <section class="panel result-panel">
+          <h2>Résultat</h2>
+          <pre>{{ result() }}</pre>
+        </section>
+      }
+    </section>

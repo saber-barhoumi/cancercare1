@@ -1,0 +1,203 @@
+<section class="resources-page">
+      <div class="hero-section">
+        <div class="hero-content">
+          <h1>📚 Bibliothèque de Ressources</h1>
+          <p>Guides, vidéos et informations pour vous accompagner dans votre parcours de soins</p>
+          <input class="search-bar" placeholder="🔍 Rechercher une ressource..." [(ngModel)]="q" (keyup.enter)="load()" />
+        </div>
+      </div>
+
+      <div class="categories">
+        <button [class.active]="activeCategory() === 'all'" (click)="activeCategory.set('all')">🌟 Tout</button>
+        <button [class.active]="activeCategory() === 'videos'" (click)="activeCategory.set('videos')">📹 Vidéos</button>
+        <button [class.active]="activeCategory() === 'guides'" (click)="activeCategory.set('guides')">📖 Guides</button>
+        <button [class.active]="activeCategory() === 'nutrition'" (click)="activeCategory.set('nutrition')">🥗 Nutrition</button>
+        <button [class.active]="activeCategory() === 'regimes'" (click)="activeCategory.set('regimes')">🍽️ Régimes</button>
+        <button [class.active]="activeCategory() === 'psychology'" (click)="activeCategory.set('psychology')">🧠 Psychologie</button>
+        <button [class.active]="activeCategory() === 'motivation'" (click)="activeCategory.set('motivation')">💪 Motivation</button>
+        <button [class.active]="activeCategory() === 'testimonials'" (click)="activeCategory.set('testimonials')">💬 Témoignages</button>
+      </div>
+
+      <div class="content-wrapper">
+        @if (activeCategory() === 'all' || activeCategory() === 'videos') {
+          <section class="section">
+            <h2>🎬 Vidéos Éducatives</h2>
+            <div class="video-grid">
+              @for (video of educationalVideos; track video.title) {
+                <div class="video-card">
+                  <div class="video-thumbnail">
+                    <img [src]="video.thumbnail" [alt]="video.title" />
+                    <div class="play-overlay">
+                      <lucide-icon [img]="PlayCircle" size="48" color="white"></lucide-icon>
+                    </div>
+                  </div>
+                  <div class="video-info">
+                    <h3>{{ video.title }}</h3>
+                    <p>{{ video.description }}</p>
+                    <span class="duration">⏱️ {{ video.duration }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'guides') {
+          <section class="section">
+            <h2>📖 Guides Pratiques</h2>
+            <div class="guides-grid">
+              @for (guide of practicalGuides; track guide.title) {
+                <div class="guide-card">
+                  <img [src]="guide.image" [alt]="guide.title" />
+                  <div class="guide-content">
+                    <span class="badge">{{ guide.category }}</span>
+                    <h3>{{ guide.title }}</h3>
+                    <p>{{ guide.description }}</p>
+                    <a class="read-more" href="#">Lire plus →</a>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'nutrition') {
+          <section class="section nutrition-section">
+            <h2>🥗 Nutrition & Bien-être</h2>
+            <div class="nutrition-grid">
+              @for (item of nutritionResources; track item.title) {
+                <div class="nutrition-card">
+                  <img [src]="item.image" [alt]="item.title" />
+                  <h3>{{ item.title }}</h3>
+                  <p>{{ item.description }}</p>
+                  <ul>
+                    @for (tip of item.tips; track tip) {
+                      <li>✓ {{ tip }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'regimes') {
+          <section class="section regimes-section">
+            <h2>🍽️ Régimes Alimentaires Spécialisés</h2>
+            <div class="regimes-grid">
+              @for (regime of regimesResources; track regime.title) {
+                <div class="regime-card">
+                  <div class="regime-header" [style.background]="regime.color">
+                    <span class="regime-icon">{{ regime.icon }}</span>
+                    <h3>{{ regime.title }}</h3>
+                  </div>
+                  <div class="regime-body">
+                    <p class="regime-desc">{{ regime.description }}</p>
+                    <div class="regime-benefits">
+                      <h4>Bénéfices :</h4>
+                      <ul>
+                        @for (benefit of regime.benefits; track benefit) {
+                          <li>{{ benefit }}</li>
+                        }
+                      </ul>
+                    </div>
+                    <div class="regime-foods">
+                      <h4>Aliments recommandés :</h4>
+                      <div class="food-tags">
+                        @for (food of regime.foods; track food) {
+                          <span class="food-tag">{{ food }}</span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'psychology') {
+          <section class="section psychology-section">
+            <h2>🧠 Soutien Psychologique</h2>
+            <div class="psychology-grid">
+              @for (resource of psychologyResources; track resource.title) {
+                <div class="psychology-card">
+                  <div class="icon-circle">{{ resource.icon }}</div>
+                  <h3>{{ resource.title }}</h3>
+                  <p>{{ resource.description }}</p>
+                  <button class="btn-primary">En savoir plus</button>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'motivation') {
+          <section class="section motivation-section">
+            <h2>💪 Citations & Motivation</h2>
+            <div class="motivation-grid">
+              @for (quote of motivationalQuotes; track quote.text) {
+                <div class="motivation-card">
+                  <div class="quote-mark">"</div>
+                  <p class="quote-text">{{ quote.text }}</p>
+                  <span class="quote-author">— {{ quote.author }}</span>
+                </div>
+              }
+            </div>
+            <div class="success-stories">
+              <h3>🌟 Histoires de Réussite</h3>
+              <div class="stories-grid">
+                @for (story of successStories; track story.name) {
+                  <div class="story-card">
+                    <img [src]="story.image" [alt]="story.name" />
+                    <div class="story-content">
+                      <h4>{{ story.name }}</h4>
+                      <span class="story-badge">{{ story.badge }}</span>
+                      <p>{{ story.story }}</p>
+                      <div class="story-stats">
+                        <span>⏱️ {{ story.duration }}</span>
+                        <span>💪 {{ story.treatment }}</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
+        @if (activeCategory() === 'all' || activeCategory() === 'testimonials') {
+          <section class="section testimonials-section">
+            <h2>💬 Témoignages Inspirants</h2>
+            <div class="testimonials-grid">
+              @for (testimonial of testimonials; track testimonial.name) {
+                <div class="testimonial-card">
+                  <img [src]="testimonial.photo" [alt]="testimonial.name" class="avatar" />
+                  <p class="quote">"{{ testimonial.quote }}"</p>
+                  <h4>{{ testimonial.name }}</h4>
+                  <span class="status">{{ testimonial.status }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="section api-resources">
+          <h2>📚 Ressources de la Base de Données</h2>
+          <div class="api-grid">
+            @for (resource of resources(); track resource._id) {
+              <article class="api-card">
+                <span class="tag">{{ resource.category }}</span>
+                <h3>{{ resource.title }}</h3>
+                <p>{{ resource.summary }}</p>
+                @if (resource.url) {
+                  <a class="link" [href]="resource.url" target="_blank">Ouvrir →</a>
+                }
+              </article>
+            } @empty {
+              <p class="empty-state">Aucune ressource publiée dans la base de données.</p>
+            }
+          </div>
+        </section>
+      </div>
+    </section>

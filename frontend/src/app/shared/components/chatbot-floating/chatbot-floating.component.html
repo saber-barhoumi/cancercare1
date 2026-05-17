@@ -1,0 +1,97 @@
+<!-- Floating Button -->
+    <button class="chatbot-trigger" (click)="toggleChat()" [class.open]="isOpen()">
+      <div class="trigger-glow"></div>
+      <lucide-icon [img]="isOpen() ? iconX : iconBot" size="24"></lucide-icon>
+      @if (!isOpen() && hasUnread()) {
+        <span class="unread-dot"></span>
+      }
+    </button>
+
+    <!-- Chat Window -->
+    @if (isOpen()) {
+      <div class="chat-pro-window fade-in-up">
+        <!-- HEADER -->
+        <header class="chat-pro-header">
+          <div class="header-info">
+            <div class="bot-status-wrap">
+              <div class="bot-avatar-pro">
+                <lucide-icon [img]="iconBot" size="20"></lucide-icon>
+              </div>
+              <span class="status-dot"></span>
+            </div>
+            <div class="header-text">
+              <span class="eyebrow">Assistant IA</span>
+              <h3>Chatbot CancerCare</h3>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="h-btn"><lucide-icon [img]="iconMore" size="20"></lucide-icon></button>
+            <button class="h-btn close" (click)="toggleChat()"><lucide-icon [img]="iconX" size="20"></lucide-icon></button>
+          </div>
+        </header>
+
+        <!-- WARNING BANNER -->
+        <div class="medical-warning">
+          <lucide-icon [img]="iconAlert" size="18"></lucide-icon>
+          <div class="warning-text">
+            <strong>Avertissement Important :</strong>
+            Cette IA ne remplace pas un médecin. En cas de symptômes graves, contactez les urgences.
+          </div>
+        </div>
+
+        <!-- MESSAGES AREA -->
+        <div class="messages-viewport" #scrollContainer>
+          @for (msg of messages(); track $index) {
+            <div class="msg-row" [class.user-row]="msg.role === 'user'">
+              @if (msg.role === 'assistant') {
+                <div class="bot-icon-small"><lucide-icon [img]="iconBot" size="14"></lucide-icon></div>
+              }
+              
+              <div class="msg-bubble" [class.user-bubble]="msg.role === 'user'" [class.medical-alert]="msg.urgent">
+                @if (msg.urgent) {
+                  <div class="alert-label">
+                    <lucide-icon [img]="iconAlert" size="14"></lucide-icon>
+                    ALERTE MÉDICALE
+                  </div>
+                }
+                <div class="msg-content">{{ msg.content }}</div>
+                <div class="msg-meta" *ngIf="msg.role === 'user'">Lu</div>
+              </div>
+            </div>
+          }
+
+          @if (isTyping()) {
+            <div class="msg-row">
+              <div class="bot-icon-small"><lucide-icon [img]="iconBot" size="14"></lucide-icon></div>
+              <div class="msg-bubble typing">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="quick-scroll-wrap">
+          <div class="quick-actions">
+            <button class="qa-btn" (click)="quickAsk('Gérer la fatigue')">Gérer la fatigue</button>
+            <button class="qa-btn" (click)="quickAsk('Soutien psychologique')">Soutien psychologique</button>
+            <button class="qa-btn" (click)="quickAsk('Nutrition')">Nutrition</button>
+          </div>
+        </div>
+
+        <!-- FOOTER / INPUT -->
+        <footer class="chat-pro-footer">
+          <div class="input-container-pro">
+            <input 
+              type="text" 
+              [(ngModel)]="userInput" 
+              placeholder="Écrivez votre question..." 
+              (keyup.enter)="send()"
+            >
+            <button class="send-btn-pro" (click)="send()" [disabled]="!userInput.trim() || isTyping()">
+              <lucide-icon [img]="iconSend" size="20"></lucide-icon>
+            </button>
+          </div>
+        </footer>
+      </div>
+    }

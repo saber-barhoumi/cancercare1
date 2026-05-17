@@ -1,0 +1,87 @@
+<div class="meds-hub">
+      
+  <header class="section-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <lucide-icon [img]="iconPill" size="24"></lucide-icon>
+      </div>
+      <div>
+        <h1>Traitements & Médicaments</h1>
+        <p>Suivez vos prises et gérez vos ordonnances.</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-download" (click)="downloadMeds()">
+        <lucide-icon [img]="iconDownload" size="18"></lucide-icon>
+        Ordonnance complète
+      </button>
+    </div>
+  </header>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="card-icon blue"><lucide-icon [img]="iconClock" size="24"></lucide-icon></div>
+      <div class="card-body">
+        <h3>Aujourd'hui</h3>
+        <p><strong>{{ takenTodayCount() }}</strong> prises validées</p>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="card-icon orange"><lucide-icon [img]="iconAlert" size="24"></lucide-icon></div>
+      <div class="card-body">
+        <h3>Restant</h3>
+        <p><strong>{{ remainingCount() }}</strong> à prendre</p>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="card-icon green"><lucide-icon [img]="iconActivity" size="24"></lucide-icon></div>
+      <div class="card-body">
+        <h3>Observance</h3>
+        <p><strong>{{ adherenceRate() }}%</strong> ce jour</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    
+    <div class="meds-list" *ngIf="treatments().length > 0; else emptyState">
+      <div class="med-card fade-in" *ngFor="let med of treatments()" [class.taken]="isTakenToday(med)">
+        <div class="med-status">
+          <button class="check-btn" (click)="toggleAdherence(med)" [disabled]="isTakenToday(med)">
+            <lucide-icon [img]="iconCheckCircle2" size="28" *ngIf="isTakenToday(med)"></lucide-icon>
+            <div class="circle" *ngIf="!isTakenToday(med)"></div>
+          </button>
+        </div>
+        
+        <div class="med-info">
+          <h3>{{ med.name }}</h3>
+          <p class="dosage">{{ med.dosage }} • {{ med.frequency }}</p>
+          <div class="taken-at" *ngIf="isTakenToday(med)">
+            <lucide-icon [img]="iconClock" size="14"></lucide-icon>
+            Pris à {{ getTakenTime(med) }}
+          </div>
+        </div>
+
+        <div class="med-actions">
+          <button class="btn-icon" (click)="downloadIndividual(med)">
+            <lucide-icon [img]="iconDownload" size="18"></lucide-icon>
+          </button>
+          <button class="btn-icon delete" (click)="deleteMed(med._id)">
+            <lucide-icon [img]="iconTrash" size="18"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">💊</div>
+        <h3>Aucun traitement actif</h3>
+        <p>Vos traitements apparaîtront ici dès qu'un médecin les aura ajoutés.</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>

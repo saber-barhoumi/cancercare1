@@ -1,0 +1,30 @@
+<div class="chat">
+
+      <!-- BOX -->
+      <div class="box">
+
+        @for (m of messages(); track $index) {
+          <div class="msg" [class.me]="m.role === 'user'">
+            {{ m.content }}
+          </div>
+        }
+
+      </div>
+
+      <!-- INPUT -->
+      <form class="input" (ngSubmit)="ask()">
+
+        <input
+          [(ngModel)]="message"
+          name="message"
+          placeholder="Ask something..."
+          required
+        />
+
+        <button>
+          <lucide-icon [img]="Send" size="18"/>
+        </button>
+
+      </form>
+
+    </div>

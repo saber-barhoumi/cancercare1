@@ -1,0 +1,94 @@
+<div class="alerts-container">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Sécurité & Suivi</span>
+          <h1>Alertes de Santé</h1>
+          <p class="muted">Surveillez les symptômes critiques et intervenez rapidement.</p>
+        </div>
+        <button class="primary-btn" (click)="showSendAlert.set(true)">
+          <lucide-icon [img]="BellRing" size="18"></lucide-icon> Envoyer une alerte
+        </button>
+      </header>
+
+      <div class="alerts-grid">
+        <!-- ALERTS LIST -->
+        <main class="main-content">
+          <div class="filter-bar glass">
+            <div class="search">
+              <lucide-icon [img]="Search" size="18"></lucide-icon>
+              <input type="text" [(ngModel)]="searchQuery" placeholder="Rechercher un patient..." />
+            </div>
+            <div class="tabs">
+              <button *ngFor="let t of tabs" 
+                      [class.active]="activeTab() === t.id"
+                      (click)="activeTab.set(t.id)">
+                {{ t.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="list-container mt-4">
+            <div class="alert-card glass fade-in" 
+                 *ngFor="let a of filteredAlerts()" 
+                 [class.urgent]="a.riskLevel === 'urgent'"
+                 [class.warning]="a.riskLevel === 'warning'">
+              <div class="alert-icon">
+                <lucide-icon [img]="a.riskLevel === 'urgent' ? ShieldAlert : AlertTriangle" size="24"></lucide-icon>
+              </div>
+              <div class="alert-info">
+                <div class="patient-row">
+                  <strong>{{ a.patient?.firstName }} {{ a.patient?.lastName }}</strong>
+                  <span class="time">{{ a.createdAt | date:'short' }}</span>
+                </div>
+                <h3>{{ a.title || a.originalName }}</h3>
+                <p class="small muted">{{ a.description || 'Niveaux de marqueurs tumoraux hors norme détectés.' }}</p>
+              </div>
+              <div class="alert-actions">
+                @if (a.doctorAlertStatus === 'handled') {
+                  <span class="handled-badge"><lucide-icon [img]="CheckCircle2" size="14"></lucide-icon> Traité</span>
+                } @else {
+                  <button class="action-btn" (click)="markStatus(a._id, 'in_progress')" *ngIf="a.doctorAlertStatus !== 'in_progress'">En cours</button>
+                  <button class="action-btn primary" (click)="markStatus(a._id, 'handled')">Marquer Traité</button>
+                }
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="filteredAlerts().length === 0">
+              <lucide-icon [img]="CheckCircle2" size="48" style="color: #10b981; opacity: 0.3;"></lucide-icon>
+              <p>Toutes les alertes ont été traitées. Excellent travail !</p>
+            </div>
+          </div>
+        </main>
+
+        <!-- SIDEBAR: SEND ALERT -->
+        <aside class="sidebar" *ngIf="showSendAlert()">
+          <section class="panel glass fade-in">
+             <div class="panel-head">
+               <h3><lucide-icon [img]="Send" size="18"></lucide-icon> Notifier un Patient</h3>
+               <button class="close-btn" (click)="showSendAlert.set(false)"><lucide-icon [img]="Info" size="18"></lucide-icon></button>
+             </div>
+             <form (ngSubmit)="sendManualAlert()">
+               <label>Patient
+                 <select [(ngModel)]="manualAlert.patientId" name="patientId">
+                   <option value="">Choisir un patient...</option>
+                   <option *ngFor="let p of patients()" [value]="p.patient?._id">{{ p.patient?.firstName }} {{ p.patient?.lastName }}</option>
+                 </select>
+               </label>
+               <label class="mt-3">Gravité
+                 <select [(ngModel)]="manualAlert.gravity" name="gravity">
+                   <option value="info">Information (Bleu)</option>
+                   <option value="warning">Attention (Orange)</option>
+                   <option value="urgent">Urgent (Rouge)</option>
+                 </select>
+               </label>
+               <label class="mt-3">Message
+                 <textarea [(ngModel)]="manualAlert.message" name="message" rows="4" placeholder="Instruction ou alerte..."></textarea>
+               </label>
+               <button type="submit" class="primary-btn w-full mt-4" [disabled]="!manualAlert.patientId || !manualAlert.message">
+                 Envoyer la notification
+               </button>
+             </form>
+          </section>
+        </aside>
+      </div>
+    </div>

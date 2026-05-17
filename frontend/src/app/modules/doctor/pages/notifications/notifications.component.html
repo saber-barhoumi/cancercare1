@@ -1,0 +1,49 @@
+<div class="notif-page">
+  
+  <header class="page-header">
+    <div class="header-info">
+      <h1>Notifications</h1>
+      <p>Restez informé des mises à jour importantes concernant vos patients et la plateforme.</p>
+    </div>
+    <button class="btn-clear" (click)="notifService.refreshCount()">
+      <lucide-icon [img]="iconBell" size="18"></lucide-icon>
+      Actualiser
+    </button>
+  </header>
+
+  <div class="notif-list">
+    @for (n of notifications(); track n._id) {
+      <div class="notif-card glass" [class.unread]="!n.readAt">
+        <div class="notif-icon" [class]="n.type">
+          <lucide-icon [img]="getIcon(n.type)" size="20"></lucide-icon>
+        </div>
+        
+        <div class="notif-body">
+          <div class="notif-top">
+            <span class="type">{{ n.type }}</span>
+            <span class="time">{{ n.createdAt | date:'dd MMM, HH:mm' }}</span>
+          </div>
+          <h3>{{ n.title }}</h3>
+          <p>{{ n.message }}</p>
+        </div>
+
+        <div class="notif-actions">
+          @if (!n.readAt) {
+            <button class="btn-read" (click)="markAsRead(n._id)" title="Marquer comme lu">
+              <lucide-icon [img]="iconCheck" size="18"></lucide-icon>
+            </button>
+          }
+          <button class="btn-delete" (click)="delete(n._id)" title="Supprimer">
+            <lucide-icon [img]="iconTrash" size="18"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-state glass">
+        <lucide-icon [img]="iconBell" size="48"></lucide-icon>
+        <p>Aucune notification pour le moment.</p>
+      </div>
+    }
+  </div>
+
+</div>

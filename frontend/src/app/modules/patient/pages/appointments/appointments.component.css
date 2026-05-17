@@ -1,0 +1,154 @@
+.appointments-hub { padding: 40px; background: var(--bg); min-height: calc(100vh - 150px); }
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.header-left { display: flex; align-items: center; gap: 20px; }
+.icon-circle {
+  width: 56px;
+  height: 56px;
+  background: var(--primary-glow);
+  color: var(--primary);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-left h1 { font-size: 2rem; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+.header-left p { color: var(--muted); font-size: 1rem; }
+
+.header-right { display: flex; gap: 15px; }
+.btn-planning {
+  padding: 12px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+.btn-planning:hover { border-color: var(--primary); color: var(--primary); }
+
+.btn-primary {
+  padding: 12px 24px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 30px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 30px;
+}
+.tabs button {
+  padding: 15px 10px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.2s;
+}
+.tabs button.active { color: var(--primary); border-color: var(--primary); }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; background: var(--primary); color: white; }
+.badge.warning { background: #f59e0b; }
+
+/* LIST */
+.apts-list { display: flex; flex-direction: column; gap: 20px; }
+
+.apt-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  transition: 0.3s;
+}
+.apt-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+
+.apt-date {
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line);
+  padding-right: 30px;
+}
+.apt-date .day { font-size: 1.8rem; font-weight: 900; color: var(--primary); line-height: 1; }
+.apt-date .month { font-size: 0.9rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+
+.apt-info { flex: 1; display: flex; align-items: center; justify-content: space-between; }
+.doc-info { display: flex; align-items: center; gap: 15px; }
+.doc-avatar {
+  width: 48px;
+  height: 48px;
+  background: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.doc-info h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.specialty { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+.apt-details { display: flex; gap: 25px; }
+.detail-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text); font-weight: 600; }
+
+.apt-status { width: 150px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.status-tag { padding: 4px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; }
+.status-tag.confirmed { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+.status-tag.requested { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.btn-cancel { background: none; border: none; color: #ef4444; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+.modal-card { background: var(--surface); width: 92%; max-width: 600px; border-radius: 24px; padding: 30px; box-shadow: var(--shadow-xl); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.modal-header h2 { font-size: 1.5rem; font-weight: 800; }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; }
+.search-input { position: relative; }
+.search-input input { width: 100%; padding: 12px 15px 12px 45px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; color: var(--text); }
+.search-input lucide-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+.dropdown { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 5px; max-height: 150px; overflow-y: auto; }
+.dropdown-item { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.dropdown-item:hover { background: var(--bg); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+.btn-submit:disabled { opacity: 0.5; }
+
+.alert { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; }
+.alert.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }

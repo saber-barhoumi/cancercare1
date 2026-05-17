@@ -1,0 +1,158 @@
+<div class="planning-container fade-in">
+      <header class="page-header">
+        <div class="header-content">
+          <h1>Gestion du Planning</h1>
+          <p class="muted">Définissez vos horaires de travail et vos périodes de congés.</p>
+        </div>
+      </header>
+
+      <div class="planning-layout">
+        <!-- CALENDAR SECTION -->
+        <section class="calendar-section glass">
+          <header class="calendar-header">
+            <div class="month-nav">
+              <button class="nav-btn" (click)="prevMonth()"><lucide-icon [img]="iconChevronLeft" size="20"></lucide-icon></button>
+              <h2>{{ currentMonthLabel() }}</h2>
+              <button class="nav-btn" (click)="nextMonth()"><lucide-icon [img]="iconChevronRight" size="20"></lucide-icon></button>
+            </div>
+            <button class="today-btn" (click)="goToToday()">Aujourd'hui</button>
+          </header>
+
+          <div class="calendar-grid">
+            @for (dayName of daysOfWeek; track dayName) {
+              <div class="day-header">{{ dayName }}</div>
+            }
+            @for (day of calendarDays(); track day.date) {
+              <div class="day-cell" 
+                   [class.today]="day.isToday" 
+                   [class.other-month]="!day.isCurrentMonth"
+                   [class.has-events]="day.events.length > 0">
+                <span class="day-num">{{ day.num }}</span>
+                <div class="day-events">
+                  @for (event of day.events; track event._id) {
+                    <div class="event-tag" [class]="event.type">
+                      {{ event.label }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- MANAGEMENT FORMS -->
+        <aside class="management-sidebar">
+          <!-- WORK SCHEDULE -->
+          <div class="management-card glass">
+            <div class="card-head">
+              <lucide-icon [img]="iconClock" size="20" class="icon-work"></lucide-icon>
+              <h3>Horaires de Travail</h3>
+            </div>
+            <div class="avail-list">
+              @for (slot of availability(); track slot.dayOfWeek) {
+                <div class="avail-item">
+                  <span class="day-name">{{ daysOfWeekFull[slot.dayOfWeek] }}</span>
+                  <div class="hours">
+                    <span>{{ slot.start }} - {{ slot.end }}</span>
+                    <button class="delete-mini" (click)="deleteAvailability(slot)"><lucide-icon [img]="iconTrash" size="14"></lucide-icon></button>
+                  </div>
+                </div>
+              } @empty {
+                <p class="empty-text">Aucun horaire défini.</p>
+              }
+            </div>
+            <button class="action-btn-primary mt-4" (click)="showAvailForm.set(true)">
+              <lucide-icon [img]="iconPlus" size="18"></lucide-icon> Ajouter un horaire
+            </button>
+          </div>
+
+          <!-- LEAVE / BLOCKING -->
+          <div class="management-card glass mt-4">
+            <div class="card-head">
+              <lucide-icon [img]="iconBan" size="20" class="icon-leave"></lucide-icon>
+              <h3>Congés & Absences</h3>
+            </div>
+            <div class="leave-list">
+              @for (block of blocks(); track block._id) {
+                <div class="leave-item">
+                  <div class="leave-info">
+                    <strong>{{ block.reason || 'Congés' }}</strong>
+                    <span>Du {{ block.startsAt | date:'dd/MM' }} au {{ block.endsAt | date:'dd/MM' }}</span>
+                  </div>
+                  <button class="delete-mini" (click)="deleteBlock(block._id!)"><lucide-icon [img]="iconTrash" size="14"></lucide-icon></button>
+                </div>
+              } @empty {
+                <p class="empty-text">Aucun congé prévu.</p>
+              }
+            </div>
+            <button class="action-btn-secondary mt-4" (click)="showLeaveForm.set(true)">
+              <lucide-icon [img]="iconBan" size="18"></lucide-icon> Déclarer une absence
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- MODAL: ADD AVAILABILITY -->
+      @if (showAvailForm()) {
+        <div class="modal-overlay" (click)="showAvailForm.set(false)">
+          <div class="modal-content glass fade-in" (click)="$event.stopPropagation()">
+            <h2>Ajouter un horaire</h2>
+            <form [formGroup]="availForm" (ngSubmit)="submitAvail()">
+              <div class="form-group">
+                <label>Jour de la semaine</label>
+                <select formControlName="dayOfWeek">
+                  <option *ngFor="let d of [1,2,3,4,5,6,0]" [value]="d">{{ daysOfWeekFull[d] }}</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Début</label>
+                  <input type="time" formControlName="start" />
+                </div>
+                <div class="form-group">
+                  <label>Fin</label>
+                  <input type="time" formControlName="end" />
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-cancel" (click)="showAvailForm.set(false)" [disabled]="saving()">Annuler</button>
+                <button type="submit" class="btn-submit" [disabled]="availForm.invalid || saving()">
+                  {{ saving() ? 'Traitement...' : 'Enregistrer' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- MODAL: ADD LEAVE -->
+      @if (showLeaveForm()) {
+        <div class="modal-overlay" (click)="showLeaveForm.set(false)">
+          <div class="modal-content glass fade-in" (click)="$event.stopPropagation()">
+            <h2>Déclarer une absence</h2>
+            <form [formGroup]="leaveForm" (ngSubmit)="submitLeave()">
+              <div class="form-group">
+                <label>Motif</label>
+                <input type="text" formControlName="reason" placeholder="Congés, Séminaire..." />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Début</label>
+                  <input type="date" formControlName="startsAt" [min]="todayStr" />
+                </div>
+                <div class="form-group">
+                  <label>Fin</label>
+                  <input type="date" formControlName="endsAt" [min]="leaveForm.get('startsAt')?.value || todayStr" />
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-cancel" (click)="showLeaveForm.set(false)" [disabled]="saving()">Annuler</button>
+                <button type="submit" class="btn-submit danger" [disabled]="leaveForm.invalid || saving()">
+                  {{ saving() ? 'Traitement...' : 'Bloquer ces dates' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+    </div>

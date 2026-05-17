@@ -1,0 +1,100 @@
+<div class="appointments-page">
+  
+  <header class="page-header">
+    <div class="header-info">
+      <h1>Planning & Rendez-vous</h1>
+      <p>Gérez vos consultations et les demandes de rendez-vous de vos patients.</p>
+    </div>
+    <div class="tabs-control glass">
+      <button 
+        [class.active]="activeTab() === 'upcoming'"
+        (click)="activeTab.set('upcoming')"
+      >À venir</button>
+      <button 
+        [class.active]="activeTab() === 'pending'"
+        (click)="activeTab.set('pending')"
+      >Demandes ({{ pendingCount() }})</button>
+      <button 
+        [class.active]="activeTab() === 'history'"
+        (click)="activeTab.set('history')"
+      >Historique</button>
+    </div>
+  </header>
+
+  <div class="appointments-content" *ngIf="!loading()">
+    <div class="appointments-list">
+      @for (a of filteredAppointments(); track a._id) {
+        <div class="appointment-card glass">
+          <div class="apt-time-badge">
+            <span class="day">{{ a.startsAt | date:'dd' }}</span>
+            <span class="month">{{ a.startsAt | date:'MMM' }}</span>
+          </div>
+          
+          <div class="apt-main">
+            <div class="patient-preview">
+              <div class="avatar-mini">{{ a.patient?.firstName?.[0] }}{{ a.patient?.lastName?.[0] }}</div>
+              <div class="info">
+                <h3>{{ getPatientName(a) }}</h3>
+                <span class="time">
+                  <lucide-icon [img]="iconClock" size="14"></lucide-icon>
+                  {{ a.startsAt | date:'HH:mm' }} · 30 min
+                </span>
+              </div>
+            </div>
+
+            <div class="apt-details">
+              <div class="detail-item">
+                <lucide-icon [img]="a.type === 'video' ? iconVideo : iconMapPin" size="16"></lucide-icon>
+                <span>{{ a.type === 'video' ? 'Téléconsultation' : 'Au cabinet' }}</span>
+              </div>
+              <div class="detail-item reason">
+                <lucide-icon [img]="iconAlert" size="16"></lucide-icon>
+                <span>{{ a.reason }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="apt-actions">
+            @if (a.status === 'requested') {
+              <button class="btn-approve" (click)="updateStatus(a._id, 'confirmed')">
+                <lucide-icon [img]="iconCheck" size="18"></lucide-icon>
+                Accepter
+              </button>
+              <button class="btn-refuse" (click)="updateStatus(a._id, 'refused')">
+                <lucide-icon [img]="iconCancel" size="18"></lucide-icon>
+                Refuser
+              </button>
+            } @else if (a.status === 'confirmed') {
+              <button class="btn-done" (click)="updateStatus(a._id, 'done')">Marquer terminé</button>
+              <button class="btn-cancel-text" (click)="updateStatus(a._id, 'cancelled')">Annuler</button>
+            } @else {
+              <span class="status-badge" [class]="a.status">{{ a.status }}</span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state glass">
+          <lucide-icon [img]="iconCalendar" size="48"></lucide-icon>
+          <p>Aucun rendez-vous trouvé pour cette catégorie.</p>
+        </div>
+      }
+    </div>
+
+    <!-- CALENDAR SIDE PREVIEW -->
+    <aside class="calendar-preview glass">
+      <div class="calendar-header">
+        <h2>Aperçu du jour</h2>
+        <span>{{ today | date:'EEEE dd MMMM' }}</span>
+      </div>
+      <div class="day-timeline">
+        <!-- Visual timeline could be added here -->
+        <p class="muted">Aperçu interactif du planning en cours de développement.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="loading-overlay" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Chargement de votre planning...</p>
+  </div>
+</div>

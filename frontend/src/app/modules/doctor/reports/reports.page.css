@@ -1,0 +1,40 @@
+.reports-container { max-width: 1200px; margin: 0 auto; padding: 40px; }
+    .page-header { margin-bottom: 40px; }
+    .eyebrow { color: #2563eb; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+    h1 { font-size: 2.5rem; color: #1e293b; margin: 8px 0; }
+    .muted { color: #64748b; }
+
+    .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px; margin-bottom: 40px; }
+    .report-card { padding: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; transition: transform 0.2s; }
+    .report-card:hover { transform: translateY(-5px); }
+    .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-radius: 24px; }
+    
+    .card-icon { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+    .card-icon.blue { background: #eff6ff; color: #2563eb; }
+    .card-icon.purple { background: #f5f3ff; color: #7c3aed; }
+    .card-icon.green { background: #ecfdf5; color: #10b981; }
+
+    .card-content h3 { margin: 0 0 10px; font-size: 1.3rem; color: #1e293b; }
+    .card-content p { color: #64748b; font-size: 0.95rem; line-height: 1.5; margin-bottom: 25px; }
+
+    .export-actions { display: flex; gap: 12px; }
+    .btn-outline { background: white; border: 1px solid #e2e8f0; color: #475569; padding: 10px 15px; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .btn-outline:hover { border-color: #2563eb; color: #2563eb; }
+    
+    .btn-primary { background: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .patient-selector { display: flex; gap: 10px; width: 100%; }
+    .patient-selector select { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; outline: none; }
+    .btn-icon { background: #2563eb; color: white; border: none; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .btn-icon:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .stats-panel { padding: 35px; border-radius: 32px; }
+    .panel-header h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 25px; }
+    .mini-stats { display: flex; justify-content: space-around; }
+    .m-stat { text-align: center; }
+    .m-stat .label { display: block; color: #64748b; font-size: 0.9rem; margin-bottom: 8px; }
+    .m-stat strong { font-size: 2rem; color: #1e293b; }
+
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; opacity: 0; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

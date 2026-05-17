@@ -1,0 +1,62 @@
+<div class="resources-container">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Éducation</span>
+          <h1>Ressources & Conseils</h1>
+          <p class="muted">Apprenez à mieux gérer votre parcours de soins.</p>
+        </div>
+      </header>
+
+      <!-- SEARCH & CATEGORIES -->
+      <div class="search-bar glass">
+        <div class="search-input">
+          <lucide-icon [img]="Search" size="20"></lucide-icon>
+          <input type="text" placeholder="Rechercher un sujet..." (input)="onSearch($event)" />
+        </div>
+        <div class="categories">
+          @for (cat of categories; track cat) {
+            <button 
+              class="cat-btn" 
+              [class.active]="selectedCategory() === cat"
+              (click)="selectedCategory.set(cat)"
+            >{{ cat }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- RESOURCES GRID -->
+      <div class="resources-grid">
+        @for (item of filteredResources(); track item._id) {
+          <div class="resource-card glass fade-in">
+            <div class="card-thumb">
+              @if (item.type === 'video') {
+                <div class="play-overlay"><lucide-icon [img]="Play" size="32"></lucide-icon></div>
+              }
+              <img [src]="item.thumbnail || 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=800'" [alt]="item.title" />
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <span class="type-tag" [class]="item.type">
+                  <lucide-icon [img]="item.type === 'video' ? Video : BookOpen" size="14"></lucide-icon>
+                  {{ item.type }}
+                </span>
+                <button class="fav-btn"><lucide-icon [img]="Heart" size="16"></lucide-icon></button>
+              </div>
+              <h3>{{ item.title }}</h3>
+              <p class="excerpt muted">{{ item.description }}</p>
+              <div class="footer">
+                <a [href]="item.link" target="_blank" class="read-more">
+                  Lire la suite <lucide-icon [img]="ChevronRight" size="16"></lucide-icon>
+                </a>
+                <span class="views">{{ item.views || 0 }} vues</span>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state glass">
+            <lucide-icon [img]="BookOpen" size="48" class="muted"></lucide-icon>
+            <p>Aucune ressource trouvée pour cette recherche.</p>
+          </div>
+        }
+      </div>
+    </div>

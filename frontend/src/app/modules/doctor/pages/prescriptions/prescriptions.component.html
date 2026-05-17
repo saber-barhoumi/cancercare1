@@ -1,0 +1,79 @@
+<div class="prescriptions-page">
+  
+  <header class="page-header">
+    <div class="header-info">
+      <h1>Prescriptions & Ordonnances</h1>
+      <p>Gérez les traitements médicamenteux et les prescriptions de vos patients.</p>
+    </div>
+    <button class="btn-primary" routerLink="/doctor/patients">
+      <lucide-icon [img]="Plus" size="18"></lucide-icon>
+      Nouvelle Ordonnance
+    </button>
+  </header>
+
+  <div class="filters-bar glass">
+    <div class="search-box">
+      <lucide-icon [img]="Search" size="18"></lucide-icon>
+      <input type="text" placeholder="Rechercher par patient ou médicament..." [(ngModel)]="searchQuery">
+    </div>
+    <div class="filter-actions">
+      <button class="btn-icon-text"><lucide-icon [img]="Filter" size="18"></lucide-icon> Filtrer</button>
+      <button class="btn-icon-text"><lucide-icon [img]="Download" size="18"></lucide-icon> Exporter CSV</button>
+    </div>
+  </div>
+
+  <div class="prescriptions-grid" *ngIf="!loading()">
+    <div class="prescriptions-list glass">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Médicament</th>
+            <th>Dosage</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of prescriptions(); track p._id) {
+            <tr>
+              <td>
+                <div class="patient-cell">
+                  <div class="p-avatar">{{ p.patient?.firstName?.[0] }}{{ p.patient?.lastName?.[0] }}</div>
+                  <span>{{ p.patient?.firstName }} {{ p.patient?.lastName }}</span>
+                </div>
+              </td>
+              <td><strong>{{ p.name }}</strong></td>
+              <td>{{ p.dosage }}</td>
+              <td>{{ p.createdAt | date:'dd/MM/yyyy' }}</td>
+              <td><span class="badge" [class]="p.status">{{ p.status }}</span></td>
+              <td>
+                <div class="actions">
+                  <button class="btn-icon" (click)="downloadPDF(p._id)" title="Télécharger PDF">
+                    <lucide-icon [img]="Download" size="18"></lucide-icon>
+                  </button>
+                  <button class="btn-icon" title="Imprimer">
+                    <lucide-icon [img]="Printer" size="18"></lucide-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-cell">
+                <lucide-icon [img]="FileText" size="48"></lucide-icon>
+                <p>Aucune prescription trouvée.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="loading-overlay" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Chargement de l'historique pharmaceutique...</p>
+  </div>
+</div>

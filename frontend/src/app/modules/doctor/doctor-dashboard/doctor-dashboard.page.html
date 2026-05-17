@@ -1,0 +1,105 @@
+<section class="dashboard-page">
+      <header class="dashboard-top">
+        <div>
+          <span class="eyebrow">Accueil</span>
+          <h1>Espace Clinique</h1>
+          <p class="muted">Gérez vos patients et accédez aux ressources cliniques prioritaires.</p>
+        </div>
+        <div class="top-actions">
+          <a class="btn-secondary resources-btn" routerLink="/doctor/resources">
+            <lucide-icon [img]="Activity" size="18"></lucide-icon>
+            Ressources
+          </a>
+          <a class="btn-secondary" routerLink="/doctor/patients">
+            <lucide-icon [img]="Users" size="18"></lucide-icon>
+            Voir patients
+          </a>
+          <a class="btn-primary" routerLink="/doctor/prescriptions">
+            <lucide-icon [img]="Plus" size="18"></lucide-icon>
+            Ajouter médicament
+          </a>
+        </div>
+      </header>
+
+      @if (loading()) {
+        <div class="panel empty-state">Chargement du dashboard...</div>
+      } @else if (error()) {
+        <div class="panel error-state"><lucide-icon [img]="AlertCircle" size="28"></lucide-icon>{{ error() }}</div>
+      } @else {
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <div class="metric-icon blue"><lucide-icon [img]="Users" size="22"></lucide-icon></div>
+            <span>Patients actifs</span>
+            <strong>{{ dashboard()?.stats?.patientCount || 0 }}</strong>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon teal"><lucide-icon [img]="Calendar" size="22"></lucide-icon></div>
+            <span>RDV aujourd'hui</span>
+            <strong>{{ dashboard()?.stats?.todayAppointments || 0 }}</strong>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon red"><lucide-icon [img]="AlertCircle" size="22"></lucide-icon></div>
+            <span>Alertes urgentes</span>
+            <strong>{{ dashboard()?.stats?.urgentAlerts || 0 }}</strong>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon green"><lucide-icon [img]="Pill" size="22"></lucide-icon></div>
+            <span>Consultations/mois</span>
+            <strong>{{ dashboard()?.stats?.monthConsultations || 0 }}</strong>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2><lucide-icon [img]="Clock" size="19"></lucide-icon> Prochains rendez-vous</h2>
+              <a routerLink="/doctor/planning">Planning</a>
+            </div>
+            <div class="list">
+              @for (a of dashboard()?.todayAppointments || []; track a._id) {
+                <article class="list-row">
+                  <div class="avatar">{{ a.patient?.firstName?.[0] }}{{ a.patient?.lastName?.[0] }}</div>
+                  <div>
+                    <strong>{{ a.patient?.firstName }} {{ a.patient?.lastName }}</strong>
+                    <span>{{ a.startsAt | date:'HH:mm' }} · {{ a.type }}</span>
+                  </div>
+                  <span class="status">{{ a.status }}</span>
+                </article>
+              } @empty {
+                <div class="empty-state">Aucun rendez-vous aujourd'hui.</div>
+              }
+            </div>
+          </section>
+
+          <aside class="side-stack">
+            <section class="panel">
+              <div class="panel-head">
+                <h2><lucide-icon [img]="Activity" size="19"></lucide-icon> Alertes documents</h2>
+                <a routerLink="/doctor/alerts">Voir</a>
+              </div>
+              <div class="list">
+                @for (d of dashboard()?.urgentDocs || []; track d._id) {
+                  <article class="alert-row">
+                    <div>
+                      <strong>{{ d.patient?.firstName }} {{ d.patient?.lastName }}</strong>
+                      <span>{{ d.originalName }}</span>
+                    </div>
+                    <lucide-icon [img]="ChevronRight" size="18"></lucide-icon>
+                  </article>
+                } @empty {
+                  <div class="empty-state">
+                    <lucide-icon [img]="UserCheck" size="28"></lucide-icon>
+                    Tout est traité.
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section class="panel insight">
+              <h2><lucide-icon [img]="Sparkles" size="19"></lucide-icon> Assistant IA</h2>
+              <p class="muted">2 examens peuvent être revus aujourd'hui selon les priorités cliniques.</p>
+            </section>
+          </aside>
+        </div>
+      }
+    </section>

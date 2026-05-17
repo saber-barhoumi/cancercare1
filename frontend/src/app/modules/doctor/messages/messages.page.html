@@ -1,0 +1,165 @@
+<div class="messenger-container fade-in">
+      <div class="messenger-card glass">
+        
+        <!-- SIDEBAR: PATIENTS -->
+        <aside class="sidebar">
+          <header class="sidebar-header">
+            <div class="header-top">
+              <h1>Messages Patients</h1>
+              <div class="header-actions">
+                <button class="icon-btn"><lucide-icon [img]="iconMore" size="20"></lucide-icon></button>
+              </div>
+            </div>
+            <div class="search-wrapper">
+              <lucide-icon [img]="iconSearch" size="16" class="search-icon"></lucide-icon>
+              <input 
+                [(ngModel)]="searchQuery" 
+                (input)="searchUsers()" 
+                placeholder="Rechercher un patient..." 
+                class="search-input"
+              />
+            </div>
+          </header>
+
+          <div class="contact-list custom-scrollbar">
+            @for (conv of filteredConversations(); track conv.patient?._id) {
+              <div 
+                class="contact-item" 
+                [class.active]="selectedPatient()?._id === conv.patient?._id"
+                (click)="selectConversation(conv)"
+              >
+                <div class="avatar-wrapper">
+                  <div class="avatar gradient-bg">
+                    {{ conv.patient?.firstName?.[0] }}{{ conv.patient?.lastName?.[0] }}
+                  </div>
+                  <span class="status-dot online"></span>
+                </div>
+                <div class="contact-info">
+                  <div class="contact-name-row">
+                    <span class="name">{{ conv.patient?.firstName }} {{ conv.patient?.lastName }}</span>
+                    <span class="time">{{ conv.lastMessage?.createdAt | date:'HH:mm' }}</span>
+                  </div>
+                  <div class="contact-preview-row">
+                    <p class="preview-text" [class.unread]="getUnreadCount(conv.messages) > 0">
+                      {{ conv.lastMessage?.body || 'Démarrer une discussion' }}
+                    </p>
+                    @if (getUnreadCount(conv.messages) > 0) {
+                      <span class="unread-indicator"></span>
+                    }
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-list">
+                <p>Aucun patient trouvé</p>
+              </div>
+            }
+          </div>
+        </aside>
+
+        <!-- MAIN CHAT AREA -->
+        <main class="chat-main">
+          @if (selectedPatient()) {
+            <header class="chat-header">
+              <div class="header-user">
+                <div class="avatar-sm-wrapper">
+                  <div class="avatar-sm gradient-bg">
+                    {{ selectedPatient()?.firstName?.[0] }}{{ selectedPatient()?.lastName?.[0] }}
+                  </div>
+                  <span class="status-dot online"></span>
+                </div>
+                <div class="user-meta">
+                  <h2>{{ selectedPatient()?.firstName }} {{ selectedPatient()?.lastName }}</h2>
+                  <span class="status-label">Patient • Connecté</span>
+                </div>
+              </div>
+              <div class="header-tools">
+                <a [href]="'tel:' + selectedPatient()?.phone" class="tool-btn" *ngIf="selectedPatient()?.phone">
+                  <lucide-icon [img]="iconPhone" size="20"></lucide-icon>
+                </a>
+                <a [href]="'mailto:' + selectedPatient()?.email" class="tool-btn">
+                  <lucide-icon [img]="iconMail" size="20"></lucide-icon>
+                </a>
+                <button class="tool-btn"><lucide-icon [img]="iconInfo" size="20"></lucide-icon></button>
+              </div>
+            </header>
+
+            <div class="chat-body custom-scrollbar" #scrollContainer>
+              <div class="chat-intro">
+                <div class="avatar-lg gradient-bg">
+                  {{ selectedPatient()?.firstName?.[0] }}{{ selectedPatient()?.lastName?.[0] }}
+                </div>
+                <h3>{{ selectedPatient()?.firstName }} {{ selectedPatient()?.lastName }}</h3>
+                <p>Dossier Patient CancerCare</p>
+                <button class="view-profile-btn">Consulter le dossier</button>
+              </div>
+
+              <div class="messages-stack">
+                @for (msg of activeMessages(); track msg._id; let i = $index) {
+                  <div class="message-wrapper" [class.own]="msg.sender?._id === currentUserId()">
+                    @if (msg.sender?._id !== currentUserId()) {
+                      <div class="msg-avatar">
+                         {{ selectedPatient()?.firstName?.[0] }}
+                      </div>
+                    }
+                    <div class="message-content">
+                      <div class="bubble" [title]="msg.createdAt | date:'medium'">
+                        {{ msg.body }}
+                        
+                        @if (msg.attachments?.length) {
+                          <div class="attachments-list">
+                            @for (att of msg.attachments; track att.fileUrl) {
+                              <a [href]="getFileUrl(att.fileUrl)" target="_blank" class="att-link">
+                                <lucide-icon [img]="iconFile" size="14"></lucide-icon>
+                                <span>{{ att.originalName || 'Fichier' }}</span>
+                              </a>
+                            }
+                          </div>
+                        }
+                      </div>
+                      @if (msg.sender?._id === currentUserId() && i === activeMessages().length - 1) {
+                        <div class="read-receipt">
+                           <lucide-icon [img]="iconCheckCheck" size="12" [class.is-read]="msg.readAt"></lucide-icon>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <footer class="chat-footer">
+              <div class="footer-actions">
+                <button class="footer-btn" (click)="fileInput.click()"><lucide-icon [img]="iconPlus" size="20"></lucide-icon></button>
+                <input type="file" #fileInput (change)="onFileSelected($event)" hidden />
+                <button class="footer-btn"><lucide-icon [img]="iconImage" size="20"></lucide-icon></button>
+                <button class="footer-btn"><lucide-icon [img]="iconSmile" size="20"></lucide-icon></button>
+              </div>
+              <div class="message-form-wrapper">
+                <input 
+                  [(ngModel)]="newMessage" 
+                  (keyup.enter)="sendMessage()" 
+                  placeholder="Écrire à votre patient..." 
+                  class="message-input"
+                  autocomplete="off"
+                />
+                <button (click)="sendMessage()" class="send-btn" [disabled]="!newMessage.trim() && !selectedFile">
+                  <lucide-icon [img]="iconSend" size="20"></lucide-icon>
+                </button>
+              </div>
+            </footer>
+          } @else {
+            <div class="chat-placeholder">
+              <div class="placeholder-content">
+                <div class="icon-circle">
+                  <lucide-icon [img]="iconMessage" size="48"></lucide-icon>
+                </div>
+                <h2>Messagerie Médicale</h2>
+                <p>Sélectionnez un patient pour échanger en toute sécurité.</p>
+                <button class="new-msg-btn" (click)="loadConversations()">Nouvelle discussion</button>
+              </div>
+            </div>
+          }
+        </main>
+      </div>
+    </div>
