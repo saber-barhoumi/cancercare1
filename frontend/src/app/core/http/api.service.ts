@@ -9,7 +9,9 @@ export interface ApiResponse<T> {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private readonly baseUrl = environment.apiUrl;
+  private get baseUrl() {
+    return `http://${window.location.hostname}:5000/api`;
+  }
 
   constructor(private http: HttpClient) {}
 
@@ -38,10 +40,12 @@ export class ApiService {
   }
 
   uploadImage(base64: string): Observable<any> {
-    return this.http.post('http://localhost:5000/process-image', { image: base64 });
+    const host = window.location.hostname;
+    return this.http.post(`http://${host}:5001/process-image`, { image: base64 });
   }
 
   analyzeImage(base64: string): Observable<any> {
-    return this.http.post('http://localhost:5000/analyze-image', { image: base64 });
+    const host = window.location.hostname;
+    return this.http.post(`http://${host}:5001/analyze-image`, { image: base64 });
   }
 }

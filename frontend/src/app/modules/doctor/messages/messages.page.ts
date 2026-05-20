@@ -84,23 +84,19 @@ export class DoctorMessagesPage implements OnInit, AfterViewChecked {
   }
 
   loadConversations() {
-    this.api.get<any>('/messages/conversations').subscribe({
+    this.api.get<any>('/doctors/conversations').subscribe({
       next: (res) => {
-        const msgs = res.messages || [];
-        const groups = new Map();
-        msgs.forEach((m: any) => {
-          const other = m.sender._id === this.currentUserId() ? m.receiver : m.sender;
-          if (!groups.has(other._id)) {
-            groups.set(other._id, { patient: other, lastMessage: m, messages: [] });
-          }
-          groups.get(other._id).messages.push(m);
-        });
-        this.conversations.set(Array.from(groups.values()));
+        const convs = res.conversations || [];
+        this.conversations.set(convs);
         
         // Auto select first if none selected
-        if (!this.selectedPatient() && groups.size > 0) {
-          this.selectConversation(Array.from(groups.values())[0]);
+        if (!this.selectedPatient() && convs.length > 0) {
+          this.selectConversation(convs[0]);
         }
+      },
+      error: (err) => {
+        console.error('Error fetching conversations:', err);
+        this.toast.error('Erreur', 'Impossible de charger les conversations');
       }
     });
   }

@@ -112,7 +112,7 @@ import { ApiService } from '../../../../core/http/api.service';
                       <strong>{{ doc.originalName || doc.title }}</strong>
                       <p class="small muted">{{ doc.documentType }} · {{ doc.createdAt | date:'shortDate' }}</p>
                     </div>
-                    <a [href]="doc.fileUrl" target="_blank" class="view-link">Voir</a>
+                    <a [href]="getFileUrl(doc.fileUrl)" target="_blank" class="view-link">Voir</a>
                   </div>
                 } @empty {
                   <div class="empty">Aucun document disponible.</div>
@@ -198,6 +198,12 @@ export class PatientDetailComponent implements OnInit {
     const birthYear = new Date(bDate).getFullYear();
     return new Date().getFullYear() - birthYear;
   });
+
+  getFileUrl(path: string): string {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    return `http://${window.location.hostname}:5000${path}`;
+  }
 
   constructor(
     private route: ActivatedRoute,

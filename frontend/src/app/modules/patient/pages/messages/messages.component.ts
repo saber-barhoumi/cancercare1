@@ -13,6 +13,7 @@ import {
 import { LucideAngularModule } from 'lucide-angular';
 import { ApiService } from '../../../../core/http/api.service';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 @Component({
   selector: 'cc-patient-messages',
@@ -28,6 +29,7 @@ export class PatientMessagesComponent implements OnInit, AfterViewChecked {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private fb = inject(FormBuilder);
+  private toast = inject(ToastService);
 
   // Icons
   readonly iconSearch = Search;
@@ -90,13 +92,18 @@ export class PatientMessagesComponent implements OnInit, AfterViewChecked {
         });
         const list = Array.from(groups.values());
         this.conversations.set(list);
-        
+
+        // Auto select first if none selected
         if (!this.selectedDoctor() && list.length > 0) {
           this.selectConversation(list[0]);
         }
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: (err) => {
+        console.error('Error fetching conversations:', err);
+        this.toast.error('Error', 'Failed to load conversations. Please try again.');
+        this.loading.set(false);
+      }
     });
   }
 

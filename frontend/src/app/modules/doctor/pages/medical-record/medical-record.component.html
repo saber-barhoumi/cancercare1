@@ -1,0 +1,97 @@
+<div class="record-page fade-in">
+  <header class="page-header">
+    <div class="h-left">
+      <a [routerLink]="['/doctor/patients', patientId]" class="back-link">
+        <lucide-icon [img]="ChevronLeft" size="18"></lucide-icon> Retour Patient
+      </a>
+      <h1>Dossier Médical de Suivi</h1>
+    </div>
+    <div class="h-actions">
+      <button class="btn btn-save" (click)="saveRecord()">
+        <lucide-icon [img]="Save" size="18"></lucide-icon> Enregistrer les modifications
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loader">Initialisation du dossier clinique...</div>
+  } @else {
+    <div class="record-layout">
+      <!-- MAIN FORM AREA -->
+      <div class="main-column">
+        <section class="form-card glass mb-4">
+          <div class="card-head">
+            <lucide-icon [img]="Shield" size="20"></lucide-icon>
+            <h2>Informations de Diagnostic</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Type de Cancer</label>
+              <input type="text" [(ngModel)]="record.cancerType" placeholder="Ex: Adénocarcinome">
+            </div>
+            <div class="form-group">
+              <label>Stade</label>
+              <select [(ngModel)]="record.stage">
+                <option value="Stage I">Stade I</option>
+                <option value="Stage II">Stade II</option>
+                <option value="Stage III">Stade III</option>
+                <option value="Stage IV">Stade IV</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Diagnostic Détaillé</label>
+              <textarea [(ngModel)]="record.diagnosis" rows="3"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-card glass">
+          <div class="card-head">
+            <lucide-icon [img]="ClipboardList" size="20"></lucide-icon>
+            <h2>Historique de la Maladie</h2>
+          </div>
+          <div class="timeline-editor">
+            @for (entry of record.timeline; track i; let i = $index) {
+              <div class="timeline-row">
+                <input type="date" [(ngModel)]="entry.date" class="date-input">
+                <div class="row-content">
+                  <input type="text" [(ngModel)]="entry.title" placeholder="Titre de l'évènement">
+                  <textarea [(ngModel)]="entry.description" placeholder="Description..."></textarea>
+                </div>
+                <button class="btn-delete" (click)="removeTimeline(i)"><lucide-icon [img]="Trash2" size="16"></lucide-icon></button>
+              </div>
+            }
+            <button class="btn-add" (click)="addTimeline()">
+              <lucide-icon [img]="Plus" size="16"></lucide-icon> Ajouter un évènement
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- SIDEBAR: PATIENT OVERVIEW -->
+      <aside class="side-column">
+        <div class="patient-mini-card glass mb-4">
+           <div class="avatar-sm gradient-bg">
+             {{ record.patient?.firstName?.[0] }}{{ record.patient?.lastName?.[0] }}
+           </div>
+           <h3>{{ record.patient?.firstName }} {{ record.patient?.lastName }}</h3>
+           <p class="muted">Né le {{ record.patient?.patientProfile?.birthDate | date:'dd/MM/yyyy' }}</p>
+        </div>
+
+        <div class="status-card glass mb-4" [class.warning]="record.vigilance === 'urgent'">
+           <label>État de Vigilance</label>
+           <select [(ngModel)]="record.vigilance">
+             <option value="stable">Stable</option>
+             <option value="monitoring">À Surveiller</option>
+             <option value="urgent">Critique / Urgent</option>
+           </select>
+        </div>
+
+        <div class="notes-card glass">
+          <h3>Notes Cliniques Privées</h3>
+          <textarea [(ngModel)]="record.notes" placeholder="Notes visibles uniquement par l'équipe médicale..."></textarea>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

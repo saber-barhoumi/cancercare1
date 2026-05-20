@@ -1,0 +1,63 @@
+<div class="docs-page fade-in">
+  <header class="page-header">
+    <div class="h-left">
+      <a [routerLink]="['/doctor/patients', patientId]" class="back-link">
+        <lucide-icon [img]="ChevronLeft" size="18"></lucide-icon> Profil Patient
+      </a>
+      <h1>Gestion Documentaire</h1>
+      <p class="muted">Analyses, imageries et rapports cliniques.</p>
+    </div>
+    <div class="h-actions">
+       <button class="btn btn-upload" (click)="fileInput.click()">
+         <lucide-icon [img]="FilePlus" size="18"></lucide-icon> Téléverser un document
+       </button>
+       <input type="file" #fileInput (change)="onUpload($event)" hidden />
+    </div>
+  </header>
+
+  <!-- FILTER BOX -->
+  <div class="filter-bar glass mb-4">
+    <div class="search-wrap">
+      <lucide-icon [img]="Search" size="18"></lucide-icon>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Filtrer les documents...">
+    </div>
+    <div class="type-filters">
+       <button class="t-btn active">Tous</button>
+       <button class="t-btn">Analyses</button>
+       <button class="t-btn">Imagerie</button>
+    </div>
+  </div>
+
+  <!-- DOCS LIST -->
+  <div class="docs-list">
+    @if (loading()) {
+      <div class="loader-state">Synchronisation des documents sécurisés...</div>
+    } @else {
+      <div class="docs-grid">
+        @for (doc of filteredDocs(); track doc._id) {
+          <article class="doc-card glass">
+            <div class="doc-icon-wrap" [class]="doc.documentType">
+               <lucide-icon [img]="FileText" size="28"></lucide-icon>
+            </div>
+            <div class="doc-meta">
+              <h3>{{ doc.originalName || doc.title }}</h3>
+              <div class="tags">
+                <span class="tag-type">{{ doc.documentType }}</span>
+                <span class="tag-date">{{ doc.createdAt | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <div class="doc-actions">
+               <a [href]="getFileUrl(doc.fileUrl)" target="_blank" class="act-btn" title="Visualiser"><lucide-icon [img]="Eye" size="18"></lucide-icon></a>
+               <button class="act-btn delete" (click)="deleteDoc(doc._id)" title="Supprimer"><lucide-icon [img]="Trash2" size="18"></lucide-icon></button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-state glass">
+             <lucide-icon [img]="AlertCircle" size="48"></lucide-icon>
+             <p>Aucun document trouvé pour ce patient.</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

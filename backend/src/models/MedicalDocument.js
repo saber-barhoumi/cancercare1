@@ -42,6 +42,13 @@ const medicalDocumentSchema = new mongoose.Schema(
     },
     doctorAlertHandledAt: { type: Date, default: null },
     doctorAlertHandledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    medications: [
+      {
+        name: String,
+        dosage: String,
+        frequency: String
+      }
+    ],
     error: { type: String, default: null }
   },
   { timestamps: true }

@@ -13,6 +13,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { audit } from '../utils/audit.js';
 import { signAccessToken, signRefreshToken } from '../utils/token.js';
+import { getEmailTemplate } from '../utils/emailTemplate.js';
 
 const router = express.Router();
 
@@ -172,12 +173,16 @@ router.post(
     await sendEmail({
       to: user.email,
       subject: 'Code de vérification CancerCare',
-      html: `<p>Votre code de vérification est <strong>${code}</strong>. Il expire dans 30 minutes.</p>`
+      html: getEmailTemplate(
+        'Vérification de votre adresse e-mail',
+        'Veuillez utiliser le code de sécurité ci-dessous pour vérifier votre adresse e-mail.',
+        code,
+        30
+      )
     });
 
     res.json({
-      message: 'Si le compte existe, un code a été envoyé.',
-      verifyCode: env.nodeEnv === 'production' ? undefined : code
+      message: 'Si le compte existe, un code a été envoyé.'
     });
   })
 );
@@ -250,13 +255,17 @@ router.post(
 
     await sendEmail({
       to: user.email,
-      subject: 'Code de reinitialisation CancerCare',
-      html: `<p>Votre code de reinitialisation est <strong>${code}</strong>. Il expire dans 10 minutes.</p>`
+      subject: 'Réinitialisation de votre mot de passe CancerCare',
+      html: getEmailTemplate(
+        'Réinitialisation du mot de passe',
+        'Nous avons reçu une demande de réinitialisation de votre mot de passe. Utilisez le code ci-dessous pour procéder.',
+        code,
+        10
+      )
     });
 
     res.json({
-      message: 'Si le compte existe, un code a ete envoye.',
-      resetCode: env.nodeEnv === 'production' ? undefined : code
+      message: 'Si le compte existe, un code a ete envoye.'
     });
   })
 );

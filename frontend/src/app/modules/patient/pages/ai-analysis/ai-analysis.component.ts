@@ -157,7 +157,7 @@ export class PatientAiAnalysisComponent {
       const analysisData = response.result || { modality: 'UNKNOWN', confidence: 0 };
       
       this.pipeline.update(p => { 
-        p[2].status = 'completed'; p[2].result = `Analyse terminée : ${analysisData.modality}.`; 
+        p[2].status = 'completed'; p[2].result = `Analyse Llama 3.2 Vision terminée : ${analysisData.modality}.`; 
         p[3].status = 'completed'; p[3].result = 'Vérification urgences terminée.';
         p[4].status = 'completed'; p[4].result = 'Rapport final généré.';
         return [...p]; 
@@ -168,7 +168,7 @@ export class PatientAiAnalysisComponent {
     } catch (err) {
       console.error('API Error:', err);
       this.pipeline.update(p => {
-        p[0].status = 'error'; p[0].result = 'Erreur lors de la communication avec l\'API.';
+        p[0].status = 'error'; p[0].result = 'Erreur lors de la communication avec l\'API Python.';
         return [...p];
       });
     } finally {

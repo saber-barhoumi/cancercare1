@@ -1,174 +1,218 @@
-<div class="ai-analysis-hub">
-      
-  <header class="section-header">
-    <div class="header-left">
-      <div class="icon-circle">
-        <lucide-icon [img]="Brain" size="24"></lucide-icon>
+<div class="analysis-container">
+  <header class="page-header">
+    <div class="title-wrap">
+      <div class="icon-badge premium">
+        <lucide-icon [img]="Sparkles" size="24"></lucide-icon>
       </div>
       <div>
-        <h1>Analyse IA Prédictive</h1>
-        <p>Utilisez notre intelligence artificielle pour décrypter vos documents médicaux.</p>
+        <h1>Analyse Médicale IA</h1>
+        <p class="muted">Diagnostic intelligent par vision par ordinateur et NLP</p>
       </div>
     </div>
   </header>
 
-  <div class="main-layout" *ngIf="!result()">
-    
-    <!-- UPLOAD ZONE -->
-    <div class="upload-section" [class.processing]="isProcessing()">
-      <div class="upload-card" 
-           (dragover)="$event.preventDefault()" 
-           (drop)="onFileDropped($event)"
-           *ngIf="!selectedFile()">
-        <div class="upload-icon">
-          <lucide-icon [img]="Scan" size="48"></lucide-icon>
-        </div>
-        <h3>Déposez votre document ici</h3>
-        <p>Glissez-déposez une image d'ordonnance, d'IRM ou de scanner (JPG, PNG)</p>
-        <label class="btn-primary">
-          Parcourir les fichiers
-          <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
-        </label>
-      </div>
-
-      <!-- FILE PREVIEW -->
-      <div class="preview-card fade-in" *ngIf="selectedFile() && !isProcessing()">
-        <div class="preview-header">
-          <div class="file-info">
-            <lucide-icon [img]="ImageIcon" size="24"></lucide-icon>
-            <div>
-              <strong>{{ selectedFile()?.name }}</strong>
-              <span>{{ (selectedFile()?.size || 0) / 1024 | number:'1.0-0' }} KB</span>
+  <div class="main-grid">
+    <!-- LEFT: UPLOAD & PREVIEW -->
+    <div class="upload-section">
+      @if (!selectedFile()) {
+        <div class="drop-zone glass fade-in" (click)="fileInput.click()" (dragover)="$event.preventDefault()" (drop)="onFileDropped($event)">
+          <div class="drop-content">
+            <div class="upload-icon-wrap">
+              <lucide-icon [img]="Scan" size="48"></lucide-icon>
             </div>
+            <h3>Sélectionnez un document</h3>
+            <p>IRM, Scanners, Ordonnances ou Rapports médicaux</p>
+            <div class="file-formats">
+              <span>PNG</span><span>JPG</span><span>PDF</span><span>DICOM</span>
+            </div>
+            <button class="primary-btn">Parcourir les fichiers</button>
           </div>
-          <button class="btn-icon" (click)="reset()"><lucide-icon [img]="X"></lucide-icon></button>
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,application/pdf" hidden>
         </div>
-        <div class="preview-body">
-          <img [src]="previewUrl()" *ngIf="previewUrl()">
-        </div>
-        <div class="preview-footer">
-          <button class="btn-start" (click)="startAnalysis()">
-            <lucide-icon [img]="Sparkles" size="18"></lucide-icon>
-            Lancer l'analyse intelligente
-          </button>
-        </div>
-      </div>
-
-      <!-- PROCESSING STATE -->
-      <div class="processing-card fade-in" *ngIf="isProcessing()">
-        <div class="pipeline-loader">
-          <div class="loader-circle"></div>
-          <lucide-icon [img]="Brain" class="brain-pulse" size="40"></lucide-icon>
-        </div>
-        <h2>Analyse en cours...</h2>
-        <p>Notre IA médicale traite votre document couche par couche.</p>
-        
-        <div class="pipeline-steps">
-          <div class="step" *ngFor="let step of pipeline()" [class]="step.status">
-            <div class="step-icon">
-              <lucide-icon [img]="step.icon" size="18"></lucide-icon>
+      } @else {
+        <div class="preview-card glass fade-in">
+          <div class="preview-header">
+            <div class="file-info">
+              <lucide-icon [img]="ImageIcon" size="20"></lucide-icon>
+              <span>{{ selectedFile()?.name }}</span>
             </div>
-            <div class="step-info">
-              <span class="label">{{ step.label }}</span>
-              <span class="status-text">{{ step.status === 'completed' ? 'Terminé' : (step.status === 'processing' ? 'En cours...' : 'En attente') }}</span>
-            </div>
-            <div class="step-check" *ngIf="step.status === 'completed'">
-              <lucide-icon [img]="CheckCircle2" size="16"></lucide-icon>
-            </div>
+            <button class="text-btn danger" (click)="reset()" [disabled]="isProcessing()">Changer</button>
           </div>
+          <div class="file-display" [class.analyzing]="isProcessing()">
+            @if (previewUrl()) {
+              <img [src]="previewUrl()" alt="Aperçu du document">
+              @if (isProcessing()) {
+                <div class="scan-line"></div>
+                <div class="analysis-overlay">
+                  <div class="data-point" style="top: 20%; left: 30%"></div>
+                  <div class="data-point" style="top: 50%; left: 60%"></div>
+                  <div class="data-point" style="top: 70%; left: 40%"></div>
+                </div>
+              }
+            } @else {
+              <div class="doc-placeholder">
+                <lucide-icon [img]="FileText" size="64"></lucide-icon>
+                <span>Format PDF / Document</span>
+              </div>
+            }
+          </div>
+          @if (!isProcessing() && !result()) {
+            <button class="start-btn" (click)="startAnalysis()">
+              <lucide-icon [img]="Brain" size="20"></lucide-icon>
+              Lancer l'Analyse Complète
+            </button>
+          }
         </div>
-      </div>
+      }
     </div>
 
-    <!-- FEATURES INFO -->
-    <div class="info-section">
-      <div class="feature-info-card">
-        <div class="f-icon"><lucide-icon [img]="ShieldCheck" size="24"></lucide-icon></div>
-        <h4>Sécurité Totale</h4>
-        <p>Vos données sont anonymisées et traitées localement selon les normes HDS.</p>
+    <!-- RIGHT: PIPELINE PROGRESS -->
+    <div class="pipeline-section">
+      <div class="section-card glass">
+        <div class="card-head">
+          <h2>Pipeline de Traitement</h2>
+          @if (isProcessing()) {
+            <div class="live-status">
+              <span class="pulse-dot"></span>
+              En cours
+            </div>
+          }
+        </div>
+
+        <div class="steps-list">
+          @for (step of pipeline(); track step.id) {
+            <div class="step-item" [class]="step.status" [class.has-result]="step.result">
+              <div class="step-icon-wrap">
+                @if (step.status === 'processing') {
+                  <lucide-icon [img]="Loader2" class="spin" size="20"></lucide-icon>
+                } @else if (step.status === 'completed') {
+                  <lucide-icon [img]="CheckCircle2" size="20"></lucide-icon>
+                } @else {
+                  <lucide-icon [img]="step.icon" size="20"></lucide-icon>
+                }
+              </div>
+              <div class="step-content">
+                <div class="step-label">
+                  <span>{{ step.label }}</span>
+                  @if (step.status === 'completed') {
+                    <span class="time-stamp">Optimisé</span>
+                  }
+                </div>
+                
+                @if (step.result) {
+                  <div class="step-result-detail fade-in">
+                    <div class="result-badge">RÉSULTAT DÉTAILLÉ</div>
+                    <p>{{ step.result }}</p>
+                  </div>
+                } @else {
+                  <div class="subtasks">
+                    @for (task of step.subtasks; track $index) {
+                      <span class="task-tag" [class.done]="step.status === 'completed' || (step.status === 'processing' && $index < currentSubstep())">
+                        {{ task }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+              @if (step.status === 'processing') {
+                <div class="progress-bar-mini">
+                  <div class="progress-fill" [style.width.%]="(currentSubstep() / step.subtasks.length) * 100"></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
       </div>
-      <div class="feature-info-card">
-        <div class="f-icon"><lucide-icon [img]="Sparkles" size="24"></lucide-icon></div>
-        <h4>IA Spécialisée</h4>
-        <p>Modèles entraînés spécifiquement sur l'oncologie et l'imagerie médicale.</p>
-      </div>
-      <div class="feature-info-card">
-        <div class="f-icon"><lucide-icon [img]="Filter" size="24"></lucide-icon></div>
-        <h4>Aide au Diagnostic</h4>
-        <p>Un outil d'accompagnement pour mieux comprendre vos résultats.</p>
-      </div>
+
+      <!-- RESULT PANEL -->
+      @if (result()) {
+        <div class="result-card mdus-container fade-in" [class.unknown]="result()?.modality === 'UNKNOWN'">
+          
+          <!-- 1. MODALITY ROUTER HEADER -->
+          <div class="router-header">
+            <div class="route-info">
+              <div class="route-icon">
+                <lucide-icon [img]="getRouteIcon(result()?.modality)" size="24"></lucide-icon>
+              </div>
+              <div class="route-meta">
+                <span class="route-label">ROUTEUR D'ANALYSE DÉTECTÉ</span>
+                <span class="route-name">{{ getRouteName(result()?.modality) }}</span>
+              </div>
+            </div>
+            <div class="reliability-score">
+              <span class="s-val">{{ ((result()?.confidence ?? 0) * 100).toFixed(0) }}%</span>
+              <span class="s-lbl">FIABILITÉ</span>
+            </div>
+          </div>
+
+          <!-- 2. SPECIALIZED CONTENT BLOCK -->
+          <div class="specialized-content">
+            
+            @if (result()?.modality === 'UNKNOWN') {
+              <div class="unknown-message glass-error">
+                <lucide-icon [img]="AlertTriangle" size="48"></lucide-icon>
+                <h3>Image non identifiable</h3>
+                <p>La qualité de l'image ou son contenu ne permet pas une classification précise. Veuillez reprendre une photo nette, bien éclairée et sans reflets.</p>
+                <button class="primary-btn" (click)="reset()">Réessayer</button>
+              </div>
+            } @else if (result()?.modality === 'IRM / MRI') {
+              <div class="specialized-box irm-interpretation">
+                <div class="box-tag">EXPLICATION VISUELLE SIMPLIFIÉE</div>
+                <p class="explanation-text">{{ result()?.visualExplanation }}</p>
+                <div class="technical-details">
+                  <div class="t-item"><lucide-icon [img]="Scan" size="14"></lucide-icon> {{ result()?.anatomy }}</div>
+                  <div class="t-item"><lucide-icon [img]="Filter" size="14"></lucide-icon> {{ result()?.structure }}</div>
+                </div>
+              </div>
+            } @else if (result()?.modality === 'ORDONNANCE') {
+              <div class="specialized-box prescription-rewrite">
+                <div class="box-tag">TRANSCRIPTION DE L'ORDONNANCE</div>
+                <div class="rewrite-content">
+                  <p class="rewrite-intro">Cette ordonnance contient les éléments suivants :</p>
+                  <ul class="med-list">
+                    @for (med of result()?.medications; track $index) {
+                      <li>
+                        <lucide-icon [img]="CheckCircle2" size="16"></lucide-icon>
+                        <span><strong>{{ med.name }}</strong> : {{ med.dosage }}</span>
+                      </li>
+                    }
+                  </ul>
+                  <p class="rewrite-note">{{ result()?.instructions }}</p>
+                </div>
+              </div>
+            } @else if (result()?.modality === 'SCAN MÉDICAL') {
+              <div class="specialized-box report-summary">
+                <div class="box-tag">SYNTHÈSE DU RAPPORT MÉDICAL</div>
+                <p class="summary-para">{{ result()?.summary }}</p>
+                <div class="key-findings">
+                  <div class="f-label">RÉSULTATS CLÉS EXTRAITS :</div>
+                  <div class="f-grid">
+                    @for (finding of result()?.findings; track $index) {
+                      <span class="f-tag">{{ finding }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- 3. SAFETY DISCLAIMER -->
+          <div class="mdus-disclaimer">
+            <lucide-icon [img]="ShieldAlert" size="20"></lucide-icon>
+            <div class="d-info">
+              <strong>Aide à la compréhension :</strong>
+              <span>Ce système est un outil d'aide à la lecture de documents. Il ne remplace en aucun cas l'avis de votre médecin. Aucun diagnostic médical n'est posé ici.</span>
+            </div>
+          </div>
+
+          <div class="result-actions-bar">
+            <button class="secondary-btn btn-lg" (click)="reset()">
+              <lucide-icon [img]="ArrowRight" size="18"></lucide-icon> Nouvelle Analyse
+            </button>
+            <button class="primary-btn btn-lg" routerLink="/patient/messages">Discuter avec mon médecin</button>
+          </div>
+        </div>
+      }
     </div>
   </div>
-
-  <!-- RESULTS VIEW -->
-  <div class="results-view fade-in-up" *ngIf="result()">
-    <div class="result-header">
-      <div class="modality-badge">
-        <lucide-icon [img]="getRouteIcon(result().modality)" size="20"></lucide-icon>
-        {{ result().modality }}
-      </div>
-      <button class="btn-reset" (click)="reset()">Nouvelle analyse</button>
-    </div>
-
-    <div class="result-grid">
-      <!-- MAIN SUMMARY -->
-      <div class="card summary-card">
-        <div class="card-head">
-          <lucide-icon [img]="FileText" size="20"></lucide-icon>
-          <h3>Résumé de l'analyse</h3>
-        </div>
-        <div class="summary-text">
-          <p>{{ result().summary }}</p>
-        </div>
-        <div class="confidence-meter">
-          <span>Confiance IA</span>
-          <div class="bar-bg">
-            <div class="bar-fill" [style.width.%]="result().confidence * 100"></div>
-          </div>
-          <strong>{{ result().confidence * 100 | number:'1.0-0' }}%</strong>
-        </div>
-      </div>
-
-      <!-- DETAILS -->
-      <div class="card details-card">
-        <div class="card-head">
-          <lucide-icon [img]="Filter" size="20"></lucide-icon>
-          <h3>Points Clés</h3>
-        </div>
-        <div class="key-points">
-          <div class="point" *ngFor="let point of result().keyPoints">
-            <lucide-icon [img]="CheckCircle2" size="16" class="p-icon"></lucide-icon>
-            {{ point }}
-          </div>
-        </div>
-      </div>
-
-      <!-- ALERTS -->
-      <div class="card alerts-card" [class.urgent]="result().status === 'urgent'">
-        <div class="card-head">
-          <lucide-icon [img]="AlertTriangle" size="20"></lucide-icon>
-          <h3>Recommandations</h3>
-        </div>
-        <div class="alert-item" *ngFor="let rec of result().recommendations">
-          {{ rec }}
-        </div>
-      </div>
-
-      <!-- NEXT STEPS -->
-      <div class="next-steps-banner">
-        <div class="banner-content">
-          <div class="b-icon"><lucide-icon [img]="ShieldAlert" size="32"></lucide-icon></div>
-          <div>
-            <h4>Parlez-en à votre médecin</h4>
-            <p>Ces résultats sont générés par une IA et doivent être validés par votre équipe médicale.</p>
-          </div>
-        </div>
-        <button class="btn-white" routerLink="/patient/messages">
-          Contacter mon oncologue
-          <lucide-icon [img]="ArrowRight" size="18"></lucide-icon>
-        </button>
-      </div>
-    </div>
-  </div>
-
 </div>

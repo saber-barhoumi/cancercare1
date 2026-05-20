@@ -1,79 +1,165 @@
-<div class="prescriptions-page">
-  
+<div class="prescriptions-container fade-in">
   <header class="page-header">
-    <div class="header-info">
-      <h1>Prescriptions & Ordonnances</h1>
-      <p>Gérez les traitements médicamenteux et les prescriptions de vos patients.</p>
+    <div class="h-left">
+      <span class="eyebrow">Pharmacologie & Suivi</span>
+      <h1>Gestion des Prescriptions</h1>
+      <p class="muted">Rédigez des ordonnances sécurisées et suivez l'historique médicamenteux.</p>
     </div>
-    <button class="btn-primary" routerLink="/doctor/patients">
-      <lucide-icon [img]="Plus" size="18"></lucide-icon>
-      Nouvelle Ordonnance
-    </button>
+    <div class="h-actions">
+       <button class="btn btn-ghost" [routerLink]="['/doctor/patients']">
+         <lucide-icon [img]="ChevronRight" size="18"></lucide-icon> Liste Patients
+       </button>
+       <button class="btn btn-primary-pro" (click)="openNewModal()">
+         <lucide-icon [img]="iconPlus" size="18"></lucide-icon> Nouvelle Ordonnance
+       </button>
+    </div>
   </header>
 
-  <div class="filters-bar glass">
-    <div class="search-box">
-      <lucide-icon [img]="Search" size="18"></lucide-icon>
-      <input type="text" placeholder="Rechercher par patient ou médicament..." [(ngModel)]="searchQuery">
-    </div>
-    <div class="filter-actions">
-      <button class="btn-icon-text"><lucide-icon [img]="Filter" size="18"></lucide-icon> Filtrer</button>
-      <button class="btn-icon-text"><lucide-icon [img]="Download" size="18"></lucide-icon> Exporter CSV</button>
-    </div>
-  </div>
+  <!-- ACTIVE PRESCRIPTIONS FEED -->
+  <div class="prescription-layout">
+    <main class="active-prescriptions">
+      <div class="section-head">
+        <h2><lucide-icon [img]="Pill" size="20"></lucide-icon> Prescriptions émises</h2>
+        <div class="search-mini">
+          <lucide-icon [img]="Search" size="14"></lucide-icon>
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Filtrer par patient...">
+        </div>
+      </div>
 
-  <div class="prescriptions-grid" *ngIf="!loading()">
-    <div class="prescriptions-list glass">
-      <table class="cc-table">
-        <thead>
-          <tr>
-            <th>Patient</th>
-            <th>Médicament</th>
-            <th>Dosage</th>
-            <th>Date</th>
-            <th>Statut</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (p of prescriptions(); track p._id) {
-            <tr>
-              <td>
-                <div class="patient-cell">
-                  <div class="p-avatar">{{ p.patient?.firstName?.[0] }}{{ p.patient?.lastName?.[0] }}</div>
-                  <span>{{ p.patient?.firstName }} {{ p.patient?.lastName }}</span>
+      <div class="pres-grid">
+        @for (pres of filteredPrescriptions(); track pres._id) {
+          <article class="pres-card glass">
+            <div class="pres-header">
+              <div class="patient-info">
+                <div class="avatar-mini gradient-bg">
+                  {{ pres.patient?.firstName?.[0] }}{{ pres.patient?.lastName?.[0] }}
                 </div>
-              </td>
-              <td><strong>{{ p.name }}</strong></td>
-              <td>{{ p.dosage }}</td>
-              <td>{{ p.createdAt | date:'dd/MM/yyyy' }}</td>
-              <td><span class="badge" [class]="p.status">{{ p.status }}</span></td>
-              <td>
-                <div class="actions">
-                  <button class="btn-icon" (click)="downloadPDF(p._id)" title="Télécharger PDF">
-                    <lucide-icon [img]="Download" size="18"></lucide-icon>
-                  </button>
-                  <button class="btn-icon" title="Imprimer">
-                    <lucide-icon [img]="Printer" size="18"></lucide-icon>
-                  </button>
+                <div>
+                  <h3>{{ pres.patient?.firstName }} {{ pres.patient?.lastName }}</h3>
+                  <span class="date-pres">Le {{ pres.createdAt | date:'dd MMM yyyy à HH:mm' }}</span>
                 </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="empty-cell">
-                <lucide-icon [img]="FileText" size="48"></lucide-icon>
-                <p>Aucune prescription trouvée.</p>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </div>
+              </div>
+              <div class="pres-actions">
+                <button class="btn-icon" (click)="printPres(pres)" title="Télécharger / Imprimer PDF"><lucide-icon [img]="Printer" size="16"></lucide-icon></button>
+                <button class="btn-icon delete" (click)="deletePres(pres._id)" title="Supprimer l'ordonnance"><lucide-icon [img]="iconTrash" size="16"></lucide-icon></button>
+              </div>
+            </div>
 
-  <div class="loading-overlay" *ngIf="loading()">
-    <div class="spinner"></div>
-    <p>Chargement de l'historique pharmaceutique...</p>
+            <div class="meds-list-mini">
+              @for (med of pres.medications; track med.name; let i = $index) {
+                <div class="med-item-mini">
+                  <strong>{{ med.name }}</strong>
+                  <span>{{ med.dosage }} · {{ med.frequency }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="pres-footer">
+              <span class="status-tag" [class]="pres.status">{{ pres.status }}</span>
+              <button class="btn-details" (click)="printPres(pres)">Ouvrir PDF <lucide-icon [img]="ChevronRight" size="14"></lucide-icon></button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-state glass">
+            <lucide-icon [img]="Pill" size="48"></lucide-icon>
+            <p>Aucune ordonnance émise trouvée.</p>
+          </div>
+        }
+      </div>
+    </main>
+
+    <aside class="side-insights glass">
+       <div class="insight-card">
+          <div class="i-icon"><lucide-icon [img]="Sparkles" size="20"></lucide-icon></div>
+          <h3>Assistant Prescription</h3>
+          <p>Toutes les ordonnances génèrent automatiquement un PDF officiel signé et notifient le patient en temps réel.</p>
+       </div>
+    </aside>
   </div>
 </div>
+
+<!-- NEW PRESCRIPTION MODAL -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="showModal.set(false)">
+    <div class="modal-card glass-heavy fade-in" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2>Nouvelle Ordonnance</h2>
+        <button class="btn-icon delete" (click)="showModal.set(false)" style="border:none; background:transparent;"><lucide-icon [img]="iconTrash" size="20"></lucide-icon></button>
+      </header>
+
+      <form [formGroup]="presForm" (ngSubmit)="submitPres()">
+        <div class="modal-body custom-scrollbar">
+          <div class="form-group mb-4">
+            <label>Sélectionner un patient</label>
+            <select formControlName="patientId">
+              <option value="">-- Choisir un patient --</option>
+              @for (p of patients(); track p.patient?._id) {
+                <option [value]="p.patient?._id">{{ p.patient?.firstName }} {{ p.patient?.lastName }}</option>
+              }
+            </select>
+            @if (presForm.get('patientId')?.touched && presForm.get('patientId')?.invalid) {
+              <span class="error-msg" style="color: #ef4444; font-size: 0.8rem; margin-top: 4px; display:block;">Le patient est obligatoire.</span>
+            }
+          </div>
+
+          <div class="medications-section">
+            <div class="section-title">
+              <h3>Médicaments</h3>
+              <button type="button" class="btn-add-med" (click)="addMedication()">
+                <lucide-icon [img]="iconPlus" size="14"></lucide-icon> Ajouter
+              </button>
+            </div>
+
+            <div formArrayName="medications" class="meds-form-list">
+              @for (med of medications.controls; track med; let i = $index) {
+                <div [formGroupName]="i" class="med-row glass">
+                  <div class="med-inputs">
+                    <div class="form-group">
+                      <label>Nom du médicament</label>
+                      <input type="text" formControlName="name" placeholder="Ex: Paracétamol">
+                      @if (med.get('name')?.touched && med.get('name')?.invalid) {
+                        <span class="error-msg" style="color: #ef4444; font-size: 0.8rem; display:block;">Le nom est requis.</span>
+                      }
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label>Dosage</label>
+                        <input type="text" formControlName="dosage" placeholder="Ex: 500mg">
+                        @if (med.get('dosage')?.touched && med.get('dosage')?.invalid) {
+                          <span class="error-msg" style="color: #ef4444; font-size: 0.8rem; display:block;">Le dosage est requis.</span>
+                        }
+                      </div>
+                      <div class="form-group">
+                        <label>Fréquence</label>
+                        <input type="text" formControlName="frequency" placeholder="Ex: 1 matin / 1 soir">
+                        @if (med.get('frequency')?.touched && med.get('frequency')?.invalid) {
+                          <span class="error-msg" style="color: #ef4444; font-size: 0.8rem; display:block;">La fréquence est requise.</span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-remove" (click)="removeMedication(i)" *ngIf="medications.length > 1">
+                    <lucide-icon [img]="iconTrash" size="18"></lucide-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-group mt-4">
+            <label>Instructions additionnelles</label>
+            <textarea formControlName="instructions" placeholder="Recommandations particulières..."></textarea>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn btn-ghost" (click)="showModal.set(false)">Annuler</button>
+          <button type="submit" class="btn btn-primary-pro" [disabled]="loading()">
+            {{ loading() ? 'Enregistrement...' : 'Enregistrer l\'Ordonnance' }}
+            <lucide-icon [img]="iconSend" size="18"></lucide-icon>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+}

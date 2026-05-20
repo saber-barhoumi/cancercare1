@@ -19,6 +19,14 @@ services:
     ports:
       - "6379:6379"
 
+  ai-api:
+    build: ./image-api
+    container_name: cancercare-ai
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./backend/.env
+
 volumes:
   mongodb_data:
-

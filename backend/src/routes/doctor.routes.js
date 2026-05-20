@@ -131,6 +131,50 @@ router.get('/patients', ...auth, asyncHandler(async (req, res) => {
   res.json({ patients: records, total: records.length });
 }));
 
+// ── Doctor conversations (patients with messages) ────────
+router.get('/conversations', ...auth, asyncHandler(async (req, res) => {
+  // Get all patients assigned to this doctor
+  const patientRecords = await MedicalRecord.find({ doctor: req.user._id })
+    .populate('patient', 'firstName lastName email phone patientProfile avatarUrl')
+    .sort({ updatedAt: -1 });
+
+  const patientIds = patientRecords.map(r => r.patient._id);
+
+  // Get all messages between doctor and these patients
+  const messages = await Message.find({
+    $or: [
+      { sender: req.user._id, receiver: { $in: patientIds } },
+      { sender: { $in: patientIds }, receiver: req.user._id }
+    ]
+  })
+    .populate('sender receiver', 'firstName lastName role')
+    .sort({ createdAt: -1 })
+    .limit(500);
+
+  // Group conversations: each patient with their latest messages
+  const conversations = {};
+  patientRecords.forEach(record => {
+    conversations[record.patient._id] = {
+      patient: record.patient,
+      lastMessage: null,
+      messages: []
+    };
+  });
+
+  // Attach messages to conversations
+  messages.forEach(msg => {
+    const patientId = msg.sender._id === req.user._id ? msg.receiver._id : msg.sender._id;
+    if (conversations[patientId]) {
+      if (!conversations[patientId].lastMessage) {
+        conversations[patientId].lastMessage = msg;
+      }
+      conversations[patientId].messages.push(msg);
+    }
+  });
+
+  res.json({ conversations: Object.values(conversations) });
+}));
+
 // Search any patient by email or phone
 router.get('/patients/search', ...auth, asyncHandler(async (req, res) => {
   const { query } = req.query;
@@ -289,22 +333,46 @@ router.patch('/patients/:patientId/record', ...auth,
     body: z.object({
       diagnosis: z.string().optional(),
       cancerType: z.string().optional(),
-      status: z.enum(['active', 'remission', 'deceased']).optional()
+      stage: z.string().optional(),
+      notes: z.string().optional(),
+      status: z.enum(['active', 'remission', 'deceased']).optional(),
+      vigilance: z.enum(['stable', 'monitoring', 'urgent']).optional(),
+      timeline: z.array(z.object({
+        date: z.string().optional(),
+        title: z.string().optional(),
+        description: z.string().optional()
+      })).optional()
     })
   })),
   asyncHandler(async (req, res) => {
+    const updateData = { ...req.validated.body };
+    let timelineUpdate = null;
+
+    if (updateData.timeline) {
+      // If the client provided the full timeline, we overwrite it directly
+      timelineUpdate = updateData.timeline.map(t => ({
+        date: t.date ? new Date(t.date) : new Date(),
+        type: 'update',
+        title: t.title || 'Dossier mis à jour',
+        description: t.description || `Par Dr. ${req.user.firstName} ${req.user.lastName}`
+      }));
+      delete updateData.timeline; // we will handle it outside the $set
+    }
+
     const record = await MedicalRecord.findOneAndUpdate(
       { patient: req.params.patientId, doctor: req.user._id },
       {
-        ...req.validated.body,
-        $push: {
-          timeline: {
-            date: new Date(),
-            type: 'update',
-            title: 'Dossier mis à jour',
-            description: `Par Dr. ${req.user.firstName} ${req.user.lastName}`
+        $set: { ...updateData, ...(timelineUpdate ? { timeline: timelineUpdate } : {}) },
+        ...(!timelineUpdate ? {
+          $push: {
+            timeline: {
+              date: new Date(),
+              type: 'update',
+              title: 'Dossier mis à jour',
+              description: `Par Dr. ${req.user.firstName} ${req.user.lastName}`
+            }
           }
-        }
+        } : {})
       },
       { new: true }
     ).populate('patient', 'firstName lastName email');
@@ -1083,6 +1151,220 @@ router.get('/patients/:id/medical-record/pdf', ...auth, asyncHandler(async (req,
   }
 
   doc.end();
+}));
+
+// ── List prescriptions ────────────────────────────────────
+router.get('/prescriptions', ...auth, asyncHandler(async (req, res) => {
+  const prescriptions = await MedicalDocument.find({
+    uploadedBy: req.user._id,
+    documentType: 'prescription'
+  })
+  .populate('patient', 'firstName lastName email')
+  .sort({ createdAt: -1 });
+
+  res.json({ prescriptions });
+}));
+
+// ── Create prescription ───────────────────────────────────
+router.post('/prescriptions', ...auth,
+  validate(z.object({
+    body: z.object({
+      patientId: z.string(),
+      instructions: z.string().optional(),
+      medications: z.array(z.object({
+        name: z.string().min(1),
+        dosage: z.string().min(1),
+        frequency: z.string().min(1)
+      })).min(1)
+    })
+  })),
+  asyncHandler(async (req, res) => {
+    const { patientId, instructions, medications } = req.validated.body;
+
+    // Verify patient is assigned
+    const record = await MedicalRecord.findOne({ patient: patientId, doctor: req.user._id });
+    if (!record) throw new ApiError(404, 'Patient introuvable ou non assigné à ce médecin');
+
+    // Create Treatment entries for each medication
+    const treatments = [];
+    for (const med of medications) {
+      const treatment = await Treatment.create({
+        patient: patientId,
+        doctor: req.user._id,
+        name: med.name,
+        dosage: med.dosage,
+        frequency: med.frequency,
+        instructions: instructions,
+        startsAt: new Date(),
+        status: 'active'
+      });
+      treatments.push(treatment);
+
+      // Add to timeline
+      record.timeline.push({
+        date: new Date(),
+        type: 'treatment',
+        title: `Traitement prescrit : ${med.name}`,
+        description: `${med.dosage} - ${med.frequency}`
+      });
+    }
+    await record.save();
+
+    // Generate PDF document
+    const doc = new PDFDocument({ margin: 48, size: 'A4' });
+    const filename = `ordonnance-${Date.now()}.pdf`;
+    const filePath = path.join(env.uploadDir, filename);
+
+    // Ensure upload dir exists
+    const fs = await import('fs/promises');
+    await fs.mkdir(env.uploadDir, { recursive: true }).catch(() => undefined);
+
+    const writeStream = (await import('fs')).createWriteStream(filePath);
+    doc.pipe(writeStream);
+
+    // PDF Layout header
+    const doctor = req.user;
+    const patient = await User.findById(patientId);
+
+    const hospital = doctor.doctorProfile?.hospital || 'Centre Hospitalier Universitaire — CancerCare';
+    doc.fillColor('#1e293b').fontSize(16).text(hospital.toUpperCase(), { align: 'center' });
+    doc.fontSize(8).fillColor('#64748b').text('Plateforme Médicale Connectée CancerCare', { align: 'center' });
+    doc.moveDown(2);
+
+    doc.moveTo(50, 100).lineTo(545, 100).strokeColor('#e2e8f0').lineWidth(1).stroke();
+    doc.moveDown(1.5);
+
+    // Doctor & Date Info
+    doc.fillColor('#1e293b').fontSize(11).text('MÉDECIN PRESCRIPTEUR', 50, 120, { underline: true });
+    doc.fontSize(10).text(`Dr. ${doctor.firstName} ${doctor.lastName}`, 50, 140);
+    if (doctor.doctorProfile?.specialty) doc.text(doctor.doctorProfile.specialty, 50, 155);
+    
+    doc.fontSize(11).text('DATE DE L\'ORDONNANCE', 350, 120, { underline: true });
+    doc.fontSize(10).text(new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }), 350, 140);
+    doc.moveDown(3.5);
+
+    // Patient Info
+    doc.rect(50, 200, 495, 60).fillAndStroke('#f8fafc', '#e2e8f0');
+    doc.fillColor('#1e293b').fontSize(11).text('PATIENT', 65, 210, { underline: true });
+    doc.fontSize(12).text(`${patient.firstName} ${patient.lastName}`, 65, 230, { bold: true });
+    if (patient.patientProfile?.birthDate) {
+      const dob = new Date(patient.patientProfile.birthDate).toLocaleDateString('fr-FR');
+      doc.fontSize(10).text(`Né(e) le : ${dob}`, 350, 230);
+    }
+    doc.moveDown(3);
+
+    // Prescription Content
+    doc.fillColor('#1e293b').fontSize(14).text('PRESCRIPTION', 50, 290, { align: 'center', characterSpacing: 2 });
+    doc.moveDown(1);
+
+    medications.forEach((t, i) => {
+      const y = doc.y;
+      doc.fillColor('#1e293b').fontSize(11).text(`${i + 1}. ${t.name.toUpperCase()}`, 60, y, { bold: true });
+      doc.fontSize(10).fillColor('#475569').text(`   Posologie : ${t.dosage}`, 60, y + 15);
+      doc.text(`   Fréquence : ${t.frequency}`, 60, y + 30);
+      doc.moveDown(4);
+    });
+
+    if (instructions) {
+      doc.moveDown(2);
+      doc.fillColor('#1e293b').fontSize(11).text('Instructions particulières :', 50, doc.y, { underline: true });
+      doc.fontSize(10).fillColor('#475569').text(instructions);
+    }
+
+    // Bottom Area (Signature)
+    const bottomY = 650;
+    doc.moveTo(350, bottomY).lineTo(530, bottomY).strokeColor('#94a3b8').stroke();
+    doc.fontSize(9).fillColor('#64748b').text('Cachet et signature du médecin :', 350, bottomY + 10);
+    doc.fontSize(10).fillColor('#1e293b').text(`Dr. ${doctor.firstName} ${doctor.lastName}`, 350, bottomY + 50, { align: 'right' });
+
+    doc.fontSize(8).fillColor('#94a3b8').text(
+      'Cette ordonnance est sécurisée et générée via CancerCare. Validité : 3 mois sauf mention contraire.',
+      50, 780, { align: 'center' }
+    );
+
+    doc.end();
+
+    // Wait for file write to complete
+    await new Promise((resolve, reject) => {
+      writeStream.on('finish', resolve);
+      writeStream.on('error', reject);
+    });
+
+    // Create medical document entry
+    const fileUrl = `/uploads/${filename}`;
+    const fileStats = await fs.stat(filePath);
+    const document = await MedicalDocument.create({
+      patient: patientId,
+      uploadedBy: req.user._id,
+      documentType: 'prescription',
+      originalName: filename,
+      fileUrl,
+      mimeType: 'application/pdf',
+      size: fileStats.size,
+      medications: medications
+    });
+
+    // Push to patient's MedicalRecord prescriptions
+    await MedicalRecord.findOneAndUpdate(
+      { patient: patientId },
+      {
+        $push: {
+          prescriptions: {
+            title: `Ordonnance du ${new Date().toLocaleDateString('fr-FR')}`,
+            fileUrl,
+            issuedAt: new Date()
+          },
+          attachments: {
+            label: filename,
+            fileUrl,
+            mimeType: 'application/pdf',
+            uploadedBy: req.user._id
+          }
+        }
+      }
+    );
+
+    // Notify patient
+    await createNotification({
+      user: patientId,
+      title: 'Nouvelle ordonnance disponible',
+      body: `Dr. ${req.user.firstName} ${req.user.lastName} a généré une nouvelle ordonnance pour vous.`,
+      channels: ['in_app', 'email'],
+      data: { documentId: String(document._id), type: 'prescription' }
+    }).catch(err => console.error('Notification error:', err));
+
+    res.status(201).json({ document });
+  })
+);
+
+// ── Delete prescription ───────────────────────────────────
+router.delete('/prescriptions/:id', ...auth, asyncHandler(async (req, res) => {
+  const document = await MedicalDocument.findOne({
+    _id: req.params.id,
+    uploadedBy: req.user._id,
+    documentType: 'prescription'
+  });
+
+  if (!document) throw new ApiError(404, 'Ordonnance introuvable');
+
+  const filePath = path.resolve(env.uploadDir, document.fileUrl.split('/').pop());
+  const fs = await import('fs/promises');
+  await fs.unlink(filePath).catch(() => undefined);
+
+  await MedicalDocument.findByIdAndDelete(req.params.id);
+
+  // Remove from MedicalRecord prescriptions & attachments
+  await MedicalRecord.findOneAndUpdate(
+    { patient: document.patient },
+    {
+      $pull: {
+        prescriptions: { fileUrl: document.fileUrl },
+        attachments: { fileUrl: document.fileUrl }
+      }
+    }
+  ).catch(() => undefined);
+
+  res.json({ message: 'Ordonnance supprimée' });
 }));
 
 export default router;

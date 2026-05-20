@@ -9,7 +9,7 @@ from groq import Groq
 
 app = Flask(__name__)
 
-CORS(app, supports_credentials=True, resources={r"/*": {"origins": "http://localhost:4200"}})
+CORS(app, supports_credentials=True, resources={r"/*": {"origins": ["http://localhost:4200", "http://169.254.6.56:4200"]}})
 
 # ✅ Groq Client
 groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY", ""))
@@ -103,7 +103,7 @@ Format de réponse obligatoire :
 
         # 🤖 Groq call
         response = groq_client.chat.completions.create(
-            model="llama-3.2-11b-vision-preview",
+            model="meta-llama/llama-4-scout-17b-16e-instruct",
             messages=[
                 {
                     "role": "user",
@@ -140,6 +140,8 @@ Format de réponse obligatoire :
         })
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
 
@@ -155,4 +157,4 @@ def home():
 # 🟢 RUN SERVER (Docker safe)
 # =========================
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=True)

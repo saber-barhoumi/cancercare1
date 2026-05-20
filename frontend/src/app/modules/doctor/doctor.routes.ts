@@ -29,7 +29,7 @@ export const DOCTOR_ROUTES: Routes = [
       },
       {
         path: 'patients/:id/documents',
-        loadComponent: () => import('./pages/patient-documents/patient-documents.component').then(m => m.DoctorPatientDocumentsComponent)
+        loadComponent: () => import('./pages/patient-detail/patient-documents.component').then(m => m.DoctorPatientDocumentsComponent)
       },
       {
         path: 'prescriptions',

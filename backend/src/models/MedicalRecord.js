@@ -6,6 +6,9 @@ const medicalRecordSchema = new mongoose.Schema(
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
     diagnosis: String,
     cancerType: String,
+    stage: String,
+    notes: String,
+    vigilance: { type: String, enum: ['stable', 'monitoring', 'urgent'], default: 'stable' },
     status: { type: String, enum: ['active', 'remission', 'deceased'], default: 'active' },
     analyses: [
       {
